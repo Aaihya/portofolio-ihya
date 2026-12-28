@@ -5,8 +5,7 @@ export type Adegan = {
   scene: THREE.Scene;
   kamera: THREE.PerspectiveCamera;
   /** p: posisi scroll 0..1 di bagian itu. t: detik. denyut: hitungan animasi gambar tangan. */
-  /** keluar: transisi ke bagian berikutnya, 0..1. masuk: transisi dari bagian sebelumnya, 0..1. */
-  gambar: (p: number, t: number, dt: number, denyut: number, keluar: number, masuk: number) => void;
+  gambar: (p: number, t: number, dt: number, denyut: number) => void;
   ukuran?: (aspek: number) => void;
 };
 
@@ -14,7 +13,14 @@ export type Adegan = {
    hasilnya disalin ke kanvas masing-masing. Lebih ringan daripada satu WebGL per bagian. */
 let mesin: THREE.WebGLRenderer | null = null;
 let gagal = false;
-let L = 0, T = 0;
+let L = 0, T = 0, batas = 1.5;
+
+/** Menurunkan ketajaman gambar 3D satu tingkat. Mengembalikan false kalau sudah paling ringan. */
+export function ringankan() {
+  const kini = Math.min(window.devicePixelRatio || 1, batas);
+  if (kini <= 1) return false;
+  batas = Math.max(1, kini - 0.25); return true;
+}
 
 export function siapkanMesin() {
   if (mesin || gagal) return mesin;
@@ -31,7 +37,7 @@ export function lukis(kanvas: HTMLCanvasElement, a: Adegan, gambar: () => void) 
   if (!m) return;
   const w = kanvas.clientWidth, h = kanvas.clientHeight;
   if (!w || !h) return;
-  const skala = Math.min(window.devicePixelRatio || 1, w < 700 ? 2 : 1.75);
+  const skala = Math.min(window.devicePixelRatio || 1, batas);
   if (w !== L || h !== T || m.getPixelRatio() !== skala) { L = w; T = h; m.setPixelRatio(skala); m.setSize(w, h, false); }
   const pw = m.domElement.width, ph = m.domElement.height;
   if (kanvas.width !== pw || kanvas.height !== ph) { kanvas.width = pw; kanvas.height = ph; }

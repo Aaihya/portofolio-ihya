@@ -13,7 +13,6 @@ export const profil = {
   linkedin: "https://www.linkedin.com/in/ihyaabdillah",
   // Kosongkan ("") kalau belum ada. Tautannya otomatis disembunyikan.
   email: "mihyaabdillah@gmail.com",
-  github: "https://github.com/Aaihya",
   cv: "", // taruh file di folder public, lalu isi misalnya "/cv.pdf"
 };
 
@@ -137,7 +136,6 @@ const semuaProyek: Proyek[] = [
     nama: "Situs ini", keterangan: "Portofolio",
     cerita: "Buku catatan dua dan tiga dimensi. Semua bendanya dibuat dari kode, tanpa file model.",
     teknologi: ["nextjs", "threejs", "gsap"], celetuk: "Lho, ini kan rumah saya.",
-    tautan: [{ label: "GitHub", url: "https://github.com/Aaihya/portofolio-ihya" }],
   },
 ];
 export const proyek = semuaProyek.filter((p) => tampilkanContoh || !p.contoh);
@@ -149,6 +147,5 @@ export const celetuk = {
   langkah: ["Berantakan. Saya suka.", "Bagian saya nih!", "Mulai rapi, kan?", "Cakep. Saya istirahat dulu."],
   perjalanan: "Itu si Pulpen. Tulisannya nggak bisa saya hapus.",
   keahlian: "Remah saya jangan dibuang, bisa jadi kata.",
-  menghapus: "Permisi, halaman ini saya bersihkan.",
   kontak: "Warnai saja. Kali ini nggak saya hapus.",
 };

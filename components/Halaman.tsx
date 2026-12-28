@@ -4,16 +4,17 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { keahlian, langkah, lembar, perjalanan, profil, proyek } from "@/data/isi";
 import { teknologi } from "@/lib/teknologi";
-import { babak, gayaBabak } from "@/lib/babak";
 import { garisPerjalanan, LEBAR_JALUR, TINGGI_JALUR } from "@/lib/garis";
 import { jalankan } from "@/lib/jalankan";
 import Potret from "./Potret";
 import Setip from "./Setip";
 
-const bagian = babak.map((b) => [b.id, b.nama] as const);
+const bagian = [
+  ["sampul", "Halaman depan"], ["tentang", "Tentang saya"], ["proses", "Cara kerja saya"], ["perjalanan", "Perjalanan saya"],
+  ["keahlian", "Keahlian saya"], ["proyek", "Proyek saya"], ["kontak", "Kontak saya"],
+];
 const kontak = [
   { label: "LinkedIn", url: profil.linkedin },
-  profil.github && { label: "GitHub", url: profil.github },
   profil.cv && { label: "Unduh CV", url: profil.cv },
 ].filter(Boolean) as { label: string; url: string }[];
 
@@ -46,22 +47,17 @@ export default function Halaman() {
       </nav>
 
       <main>
-        <section className="babak sampul" id="sampul" style={gayaBabak("sampul")}>
-          <div className="lekat">
-            <div className="halaman-sampul">
-              <div className="sampul-isi">
-                <h1><span className="sr">{profil.nama}</span><NamaBesar /></h1>
-                <p className="nama-lengkap" aria-hidden="true">{profil.nama}</p>
-                <p className="peran">{profil.peran}</p>
-                <p className="kalimat">{profil.kalimat}</p>
-              </div>
-              <i className="lipatan" aria-hidden="true" />
-              <div className="setip-besar"><p className="balon" /><Setip /></div>
-            </div>
+        <section className="sampul" id="sampul">
+          <div className="sampul-isi">
+            <h1><span className="sr">{profil.nama}</span><NamaBesar /></h1>
+            <p className="nama-lengkap" aria-hidden="true">{profil.nama}</p>
+            <p className="peran">{profil.peran}</p>
+            <p className="kalimat">{profil.kalimat}</p>
           </div>
+          <div className="setip-besar"><p className="balon" /><Setip /></div>
         </section>
 
-        <section className="babak tentang" id="tentang" style={gayaBabak("tentang")}>
+        <section className="tentang" id="tentang" style={{ height: "560vh" }}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga" data-adegan="pesawat" aria-hidden="true" />
@@ -70,14 +66,14 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="babak proses" id="proses" style={gayaBabak("proses")}>
+        <section className="proses" id="proses" style={{ height: "540vh" }}>
           <div className="lekat">
             <canvas className="tiga" data-adegan="warung" aria-hidden="true" />
             <div className="langkah">{langkah.map((l) => <div key={l.judul}><h2>{l.judul}</h2><p>{l.isi}</p></div>)}</div>
           </div>
         </section>
 
-        <section className="babak perjalanan" id="perjalanan" style={gayaBabak("perjalanan")}>
+        <section className="perjalanan" id="perjalanan" style={{ height: "560vh" }}>
           <div className="lekat">
             <Spiral />
             <h2>Satu garis, belum putus</h2>
@@ -96,7 +92,7 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="babak keahlian" id="keahlian" style={gayaBabak("keahlian")}>
+        <section className="keahlian" id="keahlian" style={{ height: `${keahlian.length * 125}vh` }}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga bisa-tarik" data-adegan="remah" aria-hidden="true" />
@@ -106,12 +102,12 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="babak proyek" id="proyek" style={gayaBabak("proyek")}>
+        <section className="proyek" id="proyek" style={{ height: `${(proyek.length + 1) * 115}vh` }}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga" data-adegan="proyek" aria-hidden="true" />
             <div className="kartu-kartu">
-              <article className="kartu di-kanan"><h2>Proyek</h2><p>Ikuti Setip. Jalan yang ia lewati jadi berwarna, dan di tiap perhentian ada yang ia bangun.</p></article>
+              <article className="kartu di-kanan"><h2>Proyek</h2><p>Ikuti Setip. Di tiap perhentian ada yang ia bangun.</p></article>
               {proyek.map((p, i) => (
                 <article className={`kartu ${i % 2 ? "di-kanan" : "di-kiri"}`} key={p.nama}>
                   <p className={p.contoh ? "keterangan contoh" : "keterangan"}>{p.keterangan}</p>
@@ -128,7 +124,7 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="babak kontak" id="kontak" style={gayaBabak("kontak")}>
+        <section className="kontak" id="kontak">
           <div className="lekat">
             <Spiral />
             <div className="sapa">

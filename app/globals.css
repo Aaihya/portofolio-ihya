@@ -16,12 +16,7 @@ a { color: var(--pulpen); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .alt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* Tiap bagian menempel di layar, dan bagian berikutnya sudah menunggu di bawahnya. Angkanya dari lib/babak.ts. */
-.babak { position: relative; height: calc(var(--tinggi) * 1vh); height: calc(var(--tinggi) * 1svh); margin-top: calc((-100 - var(--masuk)) * 1vh); margin-top: calc((-100 - var(--masuk)) * 1svh); }
-.sampul.babak { margin-top: 0; }
-/* Bagian yang sudah lewat masih menumpuk di atas, jadi jangan sampai menahan klik. */
-.babak { pointer-events: none; } .babak > .lekat { pointer-events: auto; } .lekat:focus { outline: none; }
-.beres .sampul { z-index: 8; }
+.lekat:focus { outline: none; }
 .lekat { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .tiga { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -38,7 +33,7 @@ a { color: var(--pulpen); }
 .kepala { transform: translateY(calc(var(--aus, 0) * 38px)); }
 .muka { transform: translateY(calc(var(--aus, 0) * 17px)); }
 .mata-tidur { display: none; }
-.teman { position: fixed; z-index: 12; right: clamp(14px, 3vw, 44px); bottom: 14px; width: clamp(62px, 6.400vw, 96px); pointer-events: none; will-change: transform; }
+.teman { position: fixed; z-index: 12; right: clamp(14px, 3vw, 44px); bottom: 14px; width: clamp(62px, 6.400vw, 96px); pointer-events: none; transform: translate3d(var(--x, 0), 0, 0); }
 .teman > * { transition: transform .45s cubic-bezier(.3,1.300,.5,1), opacity .25s; }
 .teman .balon { right: 34%; bottom: calc(100% + 12px); max-width: min(230px, 54vw); min-width: 96px; text-align: center; opacity: 0; transform: scale(.8); transform-origin: 85% 100%; }
 .teman .balon.tampak { opacity: 1; transform: none; }
@@ -79,11 +74,8 @@ a { color: var(--pulpen); }
 @keyframes tempel { from { opacity: 0; transform: translateY(-50%) translateX(-18px) rotate(-14deg) scale(.6); } }
 
 /* Sampul */
-.sampul .lekat { overflow: visible; will-change: transform; }
-.halaman-sampul { --lipat: 0; position: absolute; inset: 0; display: flex; align-items: center; padding: 40px 24px 40px var(--kiri); overflow: hidden;
+.sampul { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 40px 24px 40px var(--kiri); overflow: hidden;
   background: radial-gradient(circle, #cdd5e6 1.400px, transparent 1.700px) 0 0 / 28px 28px, var(--kertas); }
-.sampul-isi, .setip-besar { opacity: calc(1 - var(--lipat) * 1.150); }
-.lipatan { position: absolute; inset: 0; opacity: var(--lipat); pointer-events: none; background: linear-gradient(#dfe5f2 50%, #b9c4dc 50% 50.700%, #c3cce0 50.700%); mask: linear-gradient(90deg, #000 60%, #000c); }
 .sampul-isi { position: relative; width: min(62vw, 900px); }
 .nama-besar { width: 100%; height: auto; overflow: visible; }
 .nama-lengkap { font-size: clamp(1.300rem, 2.300vw, 2rem); font-weight: 750; line-height: 1.2; }
@@ -95,6 +87,8 @@ a { color: var(--pulpen); }
 
 /* Tentang: alas potong */
 .tentang .lekat { color: #fff; background: linear-gradient(#ffffff3d 0 0) 0 0 / 0 0, repeating-linear-gradient(90deg, #ffffff3b 0 2px, transparent 2px 160px), repeating-linear-gradient(#ffffff3b 0 2px, transparent 2px 160px), repeating-linear-gradient(90deg, #ffffff17 0 1px, transparent 1px 32px), repeating-linear-gradient(#ffffff17 0 1px, transparent 1px 32px), #1f7d5c; }
+.tentang { position: relative; z-index: 1; }
+.proses { margin-top: -100vh; margin-top: -100svh; }
 .tentang-judul { --pergi: 0; position: absolute; left: calc(var(--kiri) + 1vw); top: 53%; transform: translate(calc(var(--pergi) * -60vw), -50%) rotate(calc(var(--pergi) * -8deg)); opacity: calc(1 - var(--pergi)); }
 .bingkai { width: min(25vw, 44vh); margin-top: 22px; padding: 12px 12px 40px; background: #fff; border: 3px solid var(--tinta); border-radius: 5px; transform: rotate(-2.500deg); position: relative; }
 .bingkai::before { content: ""; position: absolute; z-index: 1; top: -17px; left: 50%; width: 112px; height: 30px; margin-left: -56px; background: #f7a3b5e0; transform: rotate(3deg); }
@@ -130,8 +124,7 @@ a { color: var(--pulpen); }
 .petunjuk { position: absolute; right: 4vw; top: 84px; font-weight: 600; color: #565e85; pointer-events: none; white-space: nowrap; }
 
 /* Proyek */
-.proyek .lekat { background: var(--kertas); backface-visibility: hidden; }
-.proyek .lekat::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(#23294a00, #23294a); opacity: var(--bayang, 0); }
+.proyek .lekat { background: var(--kertas); }
 .kartu { position: absolute; right: clamp(20px, 5vw, 84px); top: 50%; width: min(33vw, 27rem); background: #fff repeating-linear-gradient(transparent 0 30px, #dbe6f6 30px 32px) 0 14px; border: 3px solid var(--tinta); border-radius: 6px 10px 7px 12px; padding: 34px 28px 26px 30px; opacity: 0; transform: translateY(-44%) rotate(3deg); transition: .35s cubic-bezier(.3,1.200,.5,1); }
 .kartu.di-kiri { right: auto; left: clamp(70px, 6vw, 110px); transform: translateY(-44%) rotate(-3deg); }
 .kartu.di-kiri.tampak { transform: translateY(-50%) rotate(-.8deg); }
@@ -191,7 +184,7 @@ h1:focus, h2:focus { outline: none; }
 @media (max-width: 899px), (max-aspect-ratio: 9/10) {
   :root { --kiri: 22px; }
   .penggaris { display: none; }
-  .halaman-sampul { align-items: flex-start; padding-top: 72px; }
+  .sampul { align-items: flex-start; padding-top: 72px; }
   .sampul-isi { width: calc(100% - 4px); }
   .setip-besar { width: 124px; right: 30px; bottom: 34px; }
   .tentang-judul { top: 62px; left: 22px; right: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; transform: translateX(calc(var(--pergi) * -100vw)); }
@@ -210,11 +203,12 @@ h1:focus, h2:focus { outline: none; }
 }
 
 /* Kalau perangkat tidak mendukung WebGL, isinya tetap bisa dibaca. */
-.tanpa-3d .babak { height: auto; margin-top: 0; }
+.tanpa-3d section { height: auto !important; }
+.tanpa-3d .proses { margin-top: 0; }
 .tanpa-3d .kartu { pointer-events: auto; }
 .tanpa-3d :is(.tentang, .keahlian, .proyek) .lekat { position: relative; height: auto; padding: 84px var(--kiri) 60px; }
 .tanpa-3d :is(.tiga, .petunjuk, .tombol, .balon-3d) { display: none; }
 .tanpa-3d .alt { position: static; width: auto; height: auto; clip-path: none; margin-top: 14px; }
 .tanpa-3d :is(.tentang-judul, .keahlian h2, .kelompok > div, .kartu) { position: relative; inset: auto; transform: none; opacity: 1; width: auto; max-width: 40rem; margin-bottom: 30px; }
-.tanpa-3d .perjalanan { height: 560vh; } .tanpa-3d .proses { height: 480vh; }
+.tanpa-3d .perjalanan { height: 560vh !important; } .tanpa-3d .proses { height: 400vh !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

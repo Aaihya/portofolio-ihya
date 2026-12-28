@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { proyek } from "@/data/isi";
 import { bendaUntuk } from "@/lib/teknologi";
 import { batu, buatBenda, buatBendera, buatPenunjuk, buatSetip, cemara, pohon, semak } from "./benda";
-import { buatCabang, buatJalan, buatPetak, type Bentuk } from "./jalan";
+import { buatJalan, buatPetak, type Petak } from "./jalan";
 import type { Adegan } from "./panggung";
 import { KERTAS, Sketsa, acak, campur, jepit, mulus, type HasilSketsa } from "./sketsa";
 
@@ -41,11 +41,11 @@ export function buatAdeganProyek(taruhBalon: (x: number, y: number) => void, bat
   }));
   lantai.renderOrder = -30; scene.add(lantai);
 
-  // Jalan berkelok. Bagian yang sudah dilewati Setip jadi berwarna.
+  // Jalan berkelok, cukup dua garis tepi.
   const v = new THREE.Vector3();
-  const jalan3d = buatJalan(jalur, 1.18, "#f8dfa6", 620); scene.add(jalan3d.grup);
+  scene.add(buatJalan(jalur, 1.18, 620));
 
-  type Tempat = { benda: HasilSketsa; papan: { g: THREE.Group; tiang: HasilSketsa }[]; lahan: Bentuk[]; jadi: number; sudut: THREE.Vector3[] };
+  type Tempat = { benda: HasilSketsa; papan: { g: THREE.Group; tiang: HasilSketsa }[]; lahan: Petak; jadi: number; sudut: THREE.Vector3[] };
   const tempat: Tempat[] = titik.map((t, i) => {
     const k0 = sisi(i);
     const benda = i === 0 ? buatPenunjuk() : buatBenda(bendaUntuk(proyek[i - 1]));
@@ -57,8 +57,8 @@ export function buatAdeganProyek(taruhBalon: (x: number, y: number) => void, bat
       g.position.set(benda.position.x + k0 * (1.5 - urut * 1.72), 0, benda.position.z + 3.3 + (k % 2) * 0.25); g.rotation.y = -k0 * 0.12; scene.add(g);
       return { g, tiang: g.getObjectByName("tiang") as HasilSketsa };
     });
-    const lahan = [buatPetak(benda.position.x, benda.position.z + 0.2, 3.5, 2.75, ["#dcefc9", "#d5ebf7", "#fbdde4", "#e6def8"][i % 4]), buatCabang(t, new THREE.Vector3(benda.position.x - k0 * 2.2, 0, benda.position.z + 0.6), 0.72, "#f8dfa6")];
-    lahan.forEach((l) => scene.add(l.grup));
+    const lahan = buatPetak(benda.position.x + k0 * 0.25, benda.position.z + 0.2, 3.15, 2.6, ["#dcefc9", "#d5ebf7", "#fbdde4", "#e6def8"][i % 4]);
+    scene.add(lahan.grup);
     // Titik-titik terluar yang harus masuk layar saat berhenti.
     const sudut: THREE.Vector3[] = [], b = benda.userData.kotak as THREE.Box3;
     for (const x of [b.min.x, b.max.x]) for (const y of [0, b.max.y]) for (const z of [b.min.z, b.max.z]) sudut.push(new THREE.Vector3(x, y, z).applyMatrix4(benda.matrixWorld));
@@ -112,7 +112,7 @@ export function buatAdeganProyek(taruhBalon: (x: number, y: number) => void, bat
   return {
     scene, kamera,
     ukuran(a) { kamera.fov = a < 0.9 ? 40 : 33; miring = a < 0.9 ? 0.72 : 0.62; kamera.updateProjectionMatrix(); hitungBingkai(a); },
-    gambar(p, t, dt, denyut, _keluar, masuk) {
+    gambar(p, t, dt, denyut) {
       const s = henti(p);
       if (lama < 0) lama = s;
       const ds = s - lama; lama = s;
@@ -127,7 +127,6 @@ export function buatAdeganProyek(taruhBalon: (x: number, y: number) => void, bat
       arah += beda * Math.min(1, dt * 8);
       setip.grup.position.copy(pos); setip.grup.rotation.y = arah;
       setip.gerak(jalan, laju, t, laju < 0.12 ? 1 : 0, denyut);
-      jalan3d.cat(jalan3d.tempuh((s + 1) / (jumlahHenti + 1)) + 0.5);
       lantai.position.z = pos.z;
 
       tempat.forEach((q, i) => {
@@ -135,7 +134,7 @@ export function buatAdeganProyek(taruhBalon: (x: number, y: number) => void, bat
         const target = d > 0 ? mulus(0.62, 0.04, d) : 1 - mulus(0.72, 0.95, -d);
         q.jadi = t === 0 ? Math.round(target) : menuju(q.jadi, target, dt * 0.5);
         q.benda.atur.bangun = q.jadi; q.benda.atur.bantu = d > 0 ? mulus(0.95, 0.55, d) : 1;
-        q.benda.visible = d < 1.4 && d > -1; q.lahan.forEach((l) => { l.grup.visible = d < 3 && d > -1.4; l.cat(q.jadi); });
+        q.benda.visible = d < 1.4 && d > -1; q.lahan.grup.visible = d < 3 && d > -1.4; q.lahan.cat(q.jadi);
         if (q.benda.visible) q.benda.segar(denyut + i);
         q.papan.forEach(({ g, tiang }, k) => {
           const x = jepit((q.jadi - 0.72 - k * 0.07) / 0.13), e = x < 1 ? 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2 : 1;
@@ -154,9 +153,7 @@ export function buatAdeganProyek(taruhBalon: (x: number, y: number) => void, bat
       const jarak = campur(a.jarak, b.jarak, f) * (1 + 0.32 * Math.sin(f * Math.PI));
       pandang.lerpVectors(a.geser, b.geser, f).add(pos);
       kabut.near = jarak + 8; kabut.far = jarak + 28; lantai.material.uniforms.uJauh.value = jarak + 6;
-      // Halaman sebelumnya direbahkan: kamera mulai dari tepat di atas kertas, lalu turun.
-      const turun = mulus(0.05, 1, masuk);
-      bidik(pandang, jarak * campur(1.35, 1, turun), campur(1.5, miring, turun));
+      bidik(pandang, jarak);
       v.set(pos.x, 2.45, pos.z).project(kamera);
       taruhBalon((v.x * 0.5 + 0.5) * window.innerWidth, (0.5 - v.y * 0.5) * window.innerHeight);
     },

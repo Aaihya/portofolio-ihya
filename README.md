@@ -26,9 +26,8 @@ Semua tulisan ada di `data/isi.ts`: profil, isi kertas, perjalanan, keahlian, pr
 - `lib/tiga/benda.ts`: bangunan, pohon, robot, warung, dan Setip 3D
 - `lib/tiga/adegan*.ts`: satu file untuk tiap bagian 3D
 - `lib/jalankan.ts`: scroll, tombol, dan animasi halaman
-- `lib/babak.ts`: panjang tiap bagian dan panjang transisinya (angkanya persen tinggi layar)
 - `lib/cat.ts`: nama di halaman terakhir yang bisa diwarnai
-- `lib/tiga/jalan.ts`: jalan setapak di bagian proyek
+- `lib/tiga/jalan.ts`: garis jalan dan petak lonjong di bagian proyek
 - `components/Setip.tsx`: Setip 2D
 
 ## Tanpa internet
