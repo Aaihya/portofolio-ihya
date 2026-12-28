@@ -8,11 +8,12 @@ import { TINTA, jepit, mulus } from "./sketsa";
 
    Scroll hanya menentukan kelompok mana yang dituju. Pergantiannya berjalan dengan waktu sendiri,
    dan setelah terbentuk katanya diam dulu, jadi tetap sempat dibaca walau halaman digulir cepat. */
-const LAMA_GANTI = 1.25, LAMA_BACA = 1.9; // detik
+const LAMA = { ganti: 1.25, baca: 1.9 }, LAMA_SENTUH = { ganti: 0.95, baca: 0.05 }; // detik. Di layar sentuh halamannya sudah berhenti sendiri di tiap kelompok.
 
 const JARAK = 12;
 
-export function buatAdeganRemah(font: string, lemah: boolean): Adegan & { putar: (dx: number) => void; siapkan: (napas: () => Promise<void>) => Promise<void>; kelompok: () => number } {
+export function buatAdeganRemah(font: string, lemah: boolean, sentuhan = false): Adegan & { putar: (dx: number) => void; siapkan: (napas: () => Promise<void>) => Promise<void>; kelompok: () => number } {
+  const lama = sentuhan ? LAMA_SENTUH : LAMA;
   const N = lemah ? 6500 : window.innerWidth < 700 ? 10000 : 15000;
   const scene = new THREE.Scene();
   const kamera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
@@ -107,7 +108,7 @@ export function buatAdeganRemah(font: string, lemah: boolean): Adegan & { putar:
       // Baru dibuka, atau gerak dimatikan: langsung tampil utuh.
       if (kini < 0 || t === 0 || t - waktuLama > 0.6) { kini = tujuan = mau; m = 1; tahan = 0.5; condong = 0; gLama = g; pasang(mau, mau); }
       waktuLama = t;
-      if (m < 1) { m = Math.min(1, m + dt / LAMA_GANTI); if (m === 1) { kini = tujuan; tahan = LAMA_BACA; } }
+      if (m < 1) { m = Math.min(1, m + dt / lama.ganti); if (m === 1) { kini = tujuan; tahan = lama.baca; } }
       else if (tahan > 0) tahan -= dt;
       else if (mau !== kini && (g < kini - 0.06 || g > kini + 1.06)) { // sedikit jarak di perbatasan, supaya tidak bolak-balik
         arah = mau > kini ? 1 : -1; tujuan = mau; m = 0; pasang(kini, mau); }

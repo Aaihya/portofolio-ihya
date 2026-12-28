@@ -178,4 +178,14 @@ export const reaksi: Record<string, Reaksi[]> = {
   kosong: [["mikir", "Sudah bersih, kok. Coba warnai dulu."]],
   batal: [["mikir", "Oke, saya simpan dulu."]],
 };
-export const petunjukSetip = { lanjut: "Usap ke atas, ceritanya masih lanjut.", tunggu: "Sebentar, saya gambar dulu." };
+export const petunjukSetip = { tunggu: "Sebentar, saya gambar dulu." };
+
+/* Petunjuk di layar sentuh, muncul di bawah tiap bagian seperti di halaman depan. */
+export const arahan = {
+  tentang: "Scroll perlahan ke bawah untuk membuka pesawatnya",
+  tentangLanjut: "Scroll lagi untuk lanjut",
+  proses: "Scroll perlahan ke bawah untuk melihat gambarnya jadi",
+  perjalanan: "Scroll perlahan ke bawah untuk mengikuti garisnya",
+  keahlian: "Pencet panah atau geser",
+  keahlianAkhir: "Lanjut ke proyek",
+};

@@ -25,6 +25,8 @@ export function jalankan(akar: HTMLElement) {
   const tanpa3d = () => akar.classList.contains("tanpa-3d");
   const media = window.matchMedia("(max-aspect-ratio: 1/1)"); // sama dengan yang di globals.css
 
+  const sentuhan = window.matchMedia("(hover: none) and (pointer: coarse)").matches; // sama dengan yang di globals.css
+
   /* Ukuran halaman disimpan di sini, jadi browser tidak perlu menghitung tata letak di tiap frame. */
   const seksi = $$("main > section"), teman = $(".teman"), besar = $(".setip-besar");
   const tata = { atas: [] as number[], tinggi: [] as number[], total: 1, kaki: 0, hapus: 0, teman: { kiri: 0, atas: 0, lebar: 1, tinggi: 1 }, besar: { kiri: 0, atas: 0, lebar: 1, tinggi: 1, min: 0, maks: 0 } };
@@ -43,7 +45,7 @@ export function jalankan(akar: HTMLElement) {
   /* Posisi scroll tiap bagian, 0 sampai 1. */
   const p: Record<string, number> = { tentang: 0, proses: 0, perjalanan: 0, keahlian: 0, proyek: 0 };
   for (const id of Object.keys(p))
-    gsap.to(p, { [id]: 1, ease: "none", scrollTrigger: { trigger: `#${id}`, start: "top top", end: "bottom bottom", scrub: tenang ? true : 0.5 } });
+    gsap.to(p, { [id]: 1, ease: "none", scrollTrigger: { trigger: `#${id}`, start: "top top", end: "bottom bottom", scrub: tenang || (sentuhan && id === "keahlian") ? true : 0.5 } });
 
   /* ---------- Layar awal: Setip menghapus coretan sampai halaman depan terlihat ---------- */
   const layar = $(".layar-awal"), balonBesar = $(".setip-besar .balon");
@@ -213,9 +215,21 @@ export function jalankan(akar: HTMLElement) {
   const jalanTeman = pejalan(media.matches ? 58 : 92), jalanBesar = pejalan(media.matches ? 60 : 80);
   /** Daerah jalan Setip di tiap bagian, dihitung dari sudut kanan bawah. Tulisan dan tombol dihindari. */
   const daerah = (id: string, W: number): [number, number] => {
-    const penuh = (media.matches ? 12 : 46) - tata.teman.kiri;
+    const penuh = (media.matches ? 12 : 46) - tata.teman.kiri, a = kananArahan[id];
+    if (a && media.matches && (id === "keahlian" || p[id] < 0.9) && !tanpa3d()) return [Math.min(0, a + 12 - tata.teman.kiri), 0];
+    if (a && id === "keahlian") return [-W * 0.42, a - 12 - tata.teman.lebar - tata.teman.kiri]; // HP dimiringkan: tombolnya di kanan
     if (media.matches) return [id === "kontak" ? tata.hapus - tata.teman.kiri : penuh, 0]; // di Kontak, tombol hapus di kiri jangan sampai tertutup
+    if (a && !tanpa3d()) { const m = a + 12 - tata.teman.kiri; return id === "tentang" ? [m, m + 24] : [Math.max(m, id === "perjalanan" ? -W * 0.22 : penuh), 0]; }
     return id === "tentang" ? [penuh, -W * 0.42] : id === "proses" ? [penuh, 0] : id === "perjalanan" ? [-W * 0.22, 0] : id === "keahlian" ? [-W * 0.42, 0] : [penuh * 0.55, 0];
+  };
+
+  /* Batas kanan petunjuk dan tombol panah di layar sentuh. Setip berjalan di sebelahnya, tidak di atasnya. */
+  const kananArahan: Record<string, number> = {};
+  const ukurArahan = () => {
+    if (!sentuhan) return;
+    for (const e of $$(".arahan")) kananArahan[e.closest("section")!.id] = e.offsetLeft + e.offsetWidth;
+    const k = $(".panah-keahlian"), kata = k.lastElementChild as HTMLElement, ujung = kata.classList.contains("usai") ? (kata.previousElementSibling as HTMLElement) : kata;
+    kananArahan.keahlian = !media.matches ? k.offsetLeft : k.offsetLeft + ujung.offsetLeft + ujung.offsetWidth;
   };
 
   /* Emosi: dipilih sesuai bagian yang sedang dibuka, bergantian tiap dipencet. */
@@ -239,7 +253,6 @@ export function jalankan(akar: HTMLElement) {
   };
   $$("[data-setip]").forEach((b) => b.addEventListener("click", () => bereaksi(), { signal: batal.signal }));
 
-  const sudahDiajak = new Set<string>();
   const bicara = (s: string, t: number, tampak = t - berubah < 5.5) => { if (s !== ucap) { ucap = s; berubah = t; tampak = true; if (s) { balon.textContent = s; sapa = t + 2; } } balon.classList.toggle("tampak", !!s && tampak); };
   const temani = (t: number, dt: number, y: number, W: number, H: number) => {
     waktu = t;
@@ -292,14 +305,7 @@ export function jalankan(akar: HTMLElement) {
     if (rasa) { bicara(rasa.kata, t, true); return; }
     if (tidur) { bicara("Zzz", t, true); return; }
     if (belumJadi) { bicara(petunjukSetip.tunggu, t, true); return; }
-    if (media.matches) {
-      // Di HP Setip tidak menyela terus, tetapi mengajak lanjut kalau pengunjung terlihat bingung.
-      if (laju > 25 && ucap === petunjukSetip.lanjut) sudahDiajak.add(id);
-      const mulaiAjak = id === "keahlian" ? 9 : 3.5; // di Keahlian orang sedang membaca, jangan buru-buru
-      const ajak = diam > mulaiAjak && diam < mulaiAjak + 6.5 && !cvTampak && id !== "kontak" && !sudahDiajak.has(id);
-      if (!ajak && ucap === petunjukSetip.lanjut) sudahDiajak.add(id);
-      bicara(ajak ? petunjukSetip.lanjut : "", t, true); return;
-    }
+    if (media.matches) { bicara("", t, true); return; } // di HP petunjuknya sudah tertulis di bawah layar
     bicara(id === "tentang" ? celetuk.tentang[p.tentang > 0.48 ? 1 : 0] : id === "proses" ? celetuk.langkah[Math.min(3, Math.floor(p.proses * 4))]
       : id === "perjalanan" ? celetuk.perjalanan : id === "keahlian" ? celetuk.keahlian : id === "kontak" ? celetuk.kontak : "", t);
   };
@@ -327,9 +333,20 @@ export function jalankan(akar: HTMLElement) {
     });
   };
   let kelompokRemah: (() => number) | null = null;
+  const arahanEl = $$(".arahan").map((el) => ({ el, id: el.closest("section")!.id, usai: false, kata: el.lastElementChild!, awal: el.lastElementChild!.textContent!, lanjut: el.dataset.lanjut }));
+  const panah = $$<HTMLButtonElement>(".panah-keahlian button"), kataPanah = $(".panah-keahlian span"), kataAwal = kataPanah.textContent!;
+  let panahLama = -1, pernahPutar = false;
   const teks = () => {
     pilih(langkah, Math.min(3, Math.floor(p.proses * 4)));
     pilih(kelompok, kelompokRemah?.() ?? Math.min(kelompok.length - 1, Math.floor(p.keahlian * kelompok.length))); // judulnya berganti bersama remahnya
+    for (const a of arahanEl) { const usai = p[a.id] > (a.id === "tentang" ? 0.78 : 0.9); if (usai !== a.usai) { a.usai = usai; a.el.classList.toggle("usai", usai); }
+      const isi = a.lanjut && p[a.id] > 0.5 ? a.lanjut : a.awal; if (isi !== a.kata.textContent) { a.kata.textContent = isi; ukurArahan(); } }
+    const ik = keahlianKe(), akhirK = ik === kelompok.length - 1;
+    if (ik !== panahLama) {
+      panahLama = ik; panah[0].disabled = ik === 0; panah[1].setAttribute("aria-label", akhirK ? "Lanjut ke proyek" : "Keahlian berikutnya");
+      if (akhirK) kataPanah.textContent = kataPanah.dataset.akhir!; else if (!pernahPutar) kataPanah.textContent = kataAwal;
+      kataPanah.classList.toggle("usai", !akhirK && pernahPutar); ukurArahan();
+    }
     // Dari Tentang ke Proses: judul menyingkir, kertas memenuhi layar, lalu jadi halaman berikutnya.
     const pergi = jepit((p.tentang - 0.8) / 0.1), pudar = tanpa3d() ? 0 : jepit((p.tentang - 0.965) / 0.035);
     if (pergi !== pergiLama) { pergiLama = pergi; judulTentang.style.setProperty("--pergi", pergi.toFixed(3)); judulTentang.inert = pergi === 1 && !tanpa3d(); }
@@ -344,6 +361,32 @@ export function jalankan(akar: HTMLElement) {
     const akhir = di === kartu.length - 1, isiNomor = di ? `${di}${media.matches ? "/" : " dari "}${proyek.length}` : "", label = akhir ? "Ke kontak" : "Berikutnya";
     tombol[0].disabled = di === 0; if (tombol[1].textContent !== label) tombol[1].textContent = label; if (nomor.textContent !== isiNomor) nomor.textContent = isiNomor;
   };
+
+  /* Keahlian di layar sentuh: satu ketukan, geseran, atau usapan mengganti satu halaman. */
+  let tujuK = -1, tungguK = 0;
+  const keahlianKe = () => (tujuK >= 0 ? tujuK : jepit(Math.floor(p.keahlian * kelompok.length), 0, kelompok.length - 1));
+  const geserKeahlian = (d: number) => {
+    if (melompat) return;
+    const s = document.getElementById("keahlian")!, y = window.scrollY, atas = s.offsetTop, bawah = atas + s.offsetHeight;
+    // -1 = bagian sebelum Keahlian, panjang daftar = bagian sesudahnya. Kalau halamannya baru masuk separuh, dirapikan dulu.
+    const di = y < atas ? -1 : y > bawah - innerHeight ? kelompok.length : keahlianKe(), ke = di + d;
+    if (ke < -1 || ke > kelompok.length) return;
+    pernahPutar = true;
+    if (ke >= 0 && ke < kelompok.length) { tujuK = ke; clearTimeout(tungguK); tungguK = window.setTimeout(() => (tujuK = -1), 1100); }
+    const top = ke < 0 ? atas - innerHeight : ke === kelompok.length ? bawah : atas + s.querySelectorAll<HTMLElement>(".henti")[ke].offsetTop;
+    window.scrollTo({ top, behavior: tenang ? "instant" : "smooth" });
+  };
+  // Usapan ke arah mana pun dibaca sendiri, jadi luncuran halaman tidak bisa melewati beberapa keahlian sekaligus.
+  if (sentuhan) {
+    let awal: [number, number] | null = null;
+    const l = $("#keahlian .lekat");
+    l.addEventListener("touchstart", (e) => { awal = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, dengar);
+    l.addEventListener("touchend", (e) => {
+      if (!awal || tanpa3d()) return; const dx = e.changedTouches[0].clientX - awal[0], dy = e.changedTouches[0].clientY - awal[1]; awal = null;
+      const jauh = Math.abs(dx) > Math.abs(dy) ? dx : dy; if (Math.abs(jauh) > 32) geserKeahlian(jauh < 0 ? 1 : -1);
+    }, dengar);
+  }
+  panah.forEach((b) => b.addEventListener("click", () => geserKeahlian(Number(b.dataset.putar)), { signal: batal.signal }));
 
   /* Sebelumnya dan Berikutnya: Setip berlari ke perhentian itu, halaman mengikuti larinya. */
   const berhentiLari = () => { lari?.kill(); lari = null; tujuan = -1; };
@@ -379,7 +422,7 @@ export function jalankan(akar: HTMLElement) {
     berhentiLari();
     const s = document.getElementById(id); if (!s) return;
     window.scrollTo({ top: s.offsetTop + (tanpa3d() ? 0 : mendarat[id] ?? 0) * Math.max(0, s.offsetHeight - innerHeight), behavior: "instant" });
-    ScrollTrigger.update(); if (!tenang) ScrollTrigger.getAll().forEach((x) => x.getTween()?.progress(1)); lamaJ = -1; scrollLama = window.scrollY;
+    ScrollTrigger.update(); if (!tenang) ScrollTrigger.getAll().forEach((x) => x.getTween()?.progress?.(1)); lamaJ = -1; scrollLama = window.scrollY;
     paksa = true; for (let i = 0; i < 2; i++) detak(gsap.ticker.time, 16); paksa = false; // gambar dulu halaman tujuannya, baru dibalik
     const j = s.querySelector<HTMLElement>("h1, h2"), l = s.querySelector<HTMLElement>(".lekat"); if (j) { j.tabIndex = -1; j.focus({ preventScroll: true }); } if (l && document.activeElement !== j) { l.tabIndex = -1; l.focus({ preventScroll: true }); }
   };
@@ -452,7 +495,7 @@ export function jalankan(akar: HTMLElement) {
       tentang: async () => (await import("./tiga/adeganPesawat")).buatAdeganPesawat(FONT, taruhCv),
       proses: async () => (await import("./tiga/adeganWarung")).buatAdeganWarung(),
       keahlian: async () => {
-        const r = (await import("./tiga/adeganRemah")).buatAdeganRemah(FONT, lemah), k = $<HTMLCanvasElement>('[data-adegan="remah"]'); let x: number | null = null;
+        const r = (await import("./tiga/adeganRemah")).buatAdeganRemah(FONT, lemah, sentuhan), k = $<HTMLCanvasElement>('[data-adegan="remah"]'); let x: number | null = null;
         const aspek = k.clientWidth / k.parentElement!.clientHeight; r.ukuran!(aspek); r.kamera.aspect = aspek; r.kamera.updateProjectionMatrix(); await r.siapkan(napas);
         kelompokRemah = () => { const n = r.kelompok(); return n < 0 ? 0 : n; };
         k.addEventListener("pointerdown", (e) => { x = e.clientX; k.setPointerCapture(e.pointerId); }, dengar);
@@ -523,10 +566,10 @@ export function jalankan(akar: HTMLElement) {
   // Di HP, bilah alamat yang naik turun bukan perubahan ukuran layar.
   const ukur = () => { if (innerWidth === lebarLama && layarSentuh) return; lebarLama = innerWidth; ukurJalur(); cat.ukur(); ukurTata(); ukurTepi(); ukurKartu(); };
   ScrollTrigger.addEventListener("refresh", ukurTata); ukurTata();
-  const pengawas = new ResizeObserver(ukurTata); pengawas.observe(document.body);
+  const pengawas = new ResizeObserver(() => { ukurTata(); ukurArahan(); }); pengawas.observe(document.body);
   const pengawasKartu = new ResizeObserver(() => { ukurTepi(); ukurKartu(); }); kartu.forEach((k) => pengawasKartu.observe(k)); // garis tepi selalu pas, juga setelah huruf selesai dimuat
   // tinggi halaman berubah, misalnya saat huruf selesai dimuat
-  document.fonts.ready.then(() => { if (mati) return; lebarLama = innerWidth; ukurJalur(); cat.ukur(); ScrollTrigger.refresh(); ukurTata(); ukurTepi(); pembuka(tenang || window.scrollY > 200); });
+  document.fonts.ready.then(() => { if (mati) return; lebarLama = innerWidth; ukurJalur(); cat.ukur(); ScrollTrigger.refresh(); ukurTata(); ukurTepi(); ukurArahan(); pembuka(tenang || window.scrollY > 200); });
   window.addEventListener("resize", () => { clearTimeout(tunggu); tunggu = window.setTimeout(ukur, 180); }, dengar);
 
   return () => { mati = true; batal.abort(); intip.disconnect(); pengawas.disconnect(); pengawasKartu.disconnect(); gsap.ticker.remove(detak); ScrollTrigger.removeEventListener("refresh", ukurTata); lari?.kill(); };

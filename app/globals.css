@@ -101,9 +101,7 @@ main > section[style] { height: calc(var(--t) * 1vh); }
 .mulai-sini { position: absolute; left: var(--kiri); bottom: 26px; display: flex; align-items: center; gap: 12px; padding: 8px 0; font-weight: 700; color: var(--tinta); text-decoration: none; }
 .mulai-sini:hover { color: var(--pulpen); }
 .mulai-sini svg { width: 22px; height: 26px; }
-.pakai-jari { display: none; }
-@media (hover: none) and (pointer: coarse) { .pakai-jari { display: inline; } .pakai-tetikus { display: none; } .mulai-sini svg { rotate: 180deg; } }
-@media (prefers-reduced-motion: no-preference) { .mulai-sini svg { animation: ajak 1.200s ease-in-out infinite alternate; } }
+@media (prefers-reduced-motion: no-preference) { :is(.mulai-sini, .arahan) svg { animation: ajak 1.200s ease-in-out infinite alternate; } }
 @keyframes ajak { from { transform: translateY(-3px); } to { transform: translateY(5px); } }
 
 /* Tentang: alas potong */
@@ -167,6 +165,7 @@ main > section[style] { height: calc(var(--t) * 1vh); }
 .kelompok > div.tampak { opacity: 1; transition: opacity .35s .16s; }
 .kelompok h3 { font-size: 2.200rem; }
 .hitungan { font-weight: 700; color: var(--pulpen); }
+.henti, .panah-keahlian, .arahan { display: none; }
 .petunjuk { position: absolute; right: 4vw; top: 84px; font-weight: 600; color: #565e85; pointer-events: none; white-space: nowrap; }
 
 /* Proyek */
@@ -281,7 +280,7 @@ h1:focus, h2:focus { outline: none; }
   :root { --kiri: 22px; }
   .sampul { align-items: flex-start; padding-top: 72px; }
   .sampul-isi { width: calc(100% - 4px); }
-  main > section[style] { height: calc(var(--t) * .74vh); } .tentang[style] { height: calc(var(--t) * .84vh) !important; } .keahlian[style] { height: calc(var(--t) * .92vh) !important; } /* di HP lebih pendek, supaya usapannya tidak kebanyakan */
+  main > section[style] { height: calc(var(--t) * .74vh); } .tentang[style] { height: calc(var(--t) * .84vh) !important; } .keahlian[style] { height: calc(var(--t) * .92vh); } /* di HP lebih pendek, supaya usapannya tidak kebanyakan */
   .setip-besar { width: clamp(124px, 20vw, 190px); right: 30px; bottom: 92px; }
   .mulai-sini { left: 0; right: 0; bottom: 20px; justify-content: center; font-size: 1.150rem; }
   .tentang-judul { top: 62px; left: 22px; right: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; transform: translateX(calc(var(--pergi) * -100vw)); }
@@ -311,12 +310,34 @@ h1:focus, h2:focus { outline: none; }
   .pendek .kontak .lekat { padding-top: 60px; padding-bottom: 8px; } .pendek .sapa h2 { font-size: 1.250rem; }
 }
 
+/* Layar sentuh: petunjuk scroll di tiap bagian, dan keahlian yang berganti satu per satu. */
+@media (hover: none) and (pointer: coarse) {
+  .arahan { position: absolute; z-index: 2; left: var(--kiri); bottom: 16px; max-width: min(15rem, 100% - var(--kiri) - 118px); display: flex; align-items: center; gap: 11px; font-size: 1rem; line-height: 1.25; font-weight: 700; pointer-events: none; transition: opacity .3s; }
+  .arahan svg { flex: none; width: 20px; height: 24px; } .arahan.usai { opacity: 0; }
+  .tentang .arahan { left: 14px; padding: 8px 13px 7px 10px; color: var(--tinta); background: var(--kertas); border: 2.500px solid var(--tinta); border-radius: 12px 10px 13px 9px; }
+  .buku:not(.tanpa-3d) .keahlian .lekat, .buku:not(.tanpa-3d) .keahlian .bisa-tarik { touch-action: pinch-zoom; }
+  .petunjuk { display: none; }
+  /* Satu usapan berhenti di satu keahlian, sekencang apa pun usapannya. */
+  html:has(.buku:not(.tanpa-3d)) { scroll-snap-type: y proximity; }
+  .keahlian { --langkah: 62vh; position: relative; } .keahlian[style] { height: calc(100vh + var(--n) * var(--langkah)) !important; }
+  @supports (height: 100svh) { .keahlian { --langkah: 62svh; } .keahlian[style] { height: calc(100svh + var(--n) * var(--langkah)) !important; } }
+  .henti { display: block; position: absolute; left: 0; top: calc((var(--i) + .5) * var(--langkah)); width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
+  .panah-keahlian { position: absolute; z-index: 2; left: var(--kiri); right: 88px; bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .panah-keahlian button { flex: none; display: grid; place-items: center; width: 58px; height: 58px; padding: 0; color: var(--tinta); background: #fff; border: 3px solid var(--tinta); border-radius: 50% 47% 51% 48%; box-shadow: 2px 3px 0 #23294a2b; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .12s, background .12s, opacity .2s; }
+  .panah-keahlian button + button { background: var(--stabilo); }
+  .panah-keahlian button:active { transform: scale(.9); } .panah-keahlian button:disabled { opacity: .35; }
+  .panah-keahlian svg { width: 28px; height: 25px; }
+  .panah-keahlian span { max-width: 6.500rem; margin-left: 4px; font-size: .95rem; line-height: 1.25; font-weight: 700; transition: opacity .3s; } .panah-keahlian span.usai { opacity: 0; }
+}
+@media (hover: none) and (pointer: coarse) and (max-width: 359px) { .arahan { max-width: calc(100% - var(--kiri) - 92px); gap: 8px; font-size: .95rem; } }
+@media (hover: none) and (pointer: coarse) and (min-aspect-ratio: 1/1) { .panah-keahlian { left: auto; right: 16px; } .panah-keahlian span { display: none; } .tentang .arahan { left: calc(var(--kiri) + min(22vw, 36vh) + 24px); bottom: 10px; max-width: 12.500rem; } }
+
 /* Kalau perangkat tidak mendukung WebGL, isinya tetap bisa dibaca. */
 .tanpa-3d section { height: auto !important; }
 .tanpa-3d .proses { margin-top: 0; }
 .tanpa-3d .kartu { pointer-events: auto; transform: none !important; }
 .tanpa-3d :is(.tentang, .keahlian, .proyek) .lekat { position: relative; height: auto; padding: 84px var(--kiri) 60px; }
-.tanpa-3d :is(.tiga, .petunjuk, .tombol, .balon-3d, .setip-3d) { display: none; }
+.tanpa-3d :is(.tiga, .petunjuk, .arahan, .panah-keahlian, .henti, .tombol, .balon-3d, .setip-3d) { display: none; }
 .tanpa-3d .tombol-cv { position: static; opacity: 1; visibility: visible; transform: none; margin-bottom: 18px; }
 .tanpa-3d .alt { position: static; width: auto; height: auto; clip-path: none; margin-top: 14px; }
 .tanpa-3d :is(.tentang-judul, .keahlian h2, .kelompok > div, .kartu) { position: relative; inset: auto; transform: none; opacity: 1; width: auto; max-width: 40rem; margin-bottom: 30px; }
