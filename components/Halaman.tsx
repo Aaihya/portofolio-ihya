@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import { arahan, keahlian, langkah, lembar, perjalanan, profil, proyek } from "@/data/isi";
+import { keahlian, langkah, lembar, perjalanan, profil, proyek } from "@/data/isi";
 import { teknologi } from "@/lib/teknologi";
 import { garisPerjalanan, LEBAR_JALUR, TINGGI_JALUR } from "@/lib/garis";
 import { jalankan } from "@/lib/jalankan";
@@ -28,8 +28,6 @@ const TepiKartu = () => (
 );
 const PanahBawah = () => <svg viewBox="0 0 30 34" aria-hidden="true"><path d="M15 3q-1.500 12 0 26M5 19q6 4 10 11 4-7 10-11" fill="none" stroke="currentColor" strokeWidth="3.400" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const PanahSamping = ({ balik = false }) => <svg viewBox="0 0 34 30" aria-hidden="true"><path d="M4 15q13 -1.500 26 0M20 5q4 6 11 10-7 4-11 10" fill="none" stroke="currentColor" strokeWidth="3.400" strokeLinecap="round" strokeLinejoin="round" transform={balik ? "rotate(180 17 15)" : undefined} /></svg>;
-/* Petunjuk scroll di layar sentuh. Menyingkir sendiri menjelang akhir bagian. */
-const Arahan = ({ children, lanjut }: { children: string; lanjut?: string }) => <p className="arahan" data-lanjut={lanjut}><PanahBawah /><span>{children}</span></p>;
 const tinggi = (n: number) => ({ "--t": n }) as React.CSSProperties; // panjang bagian, dalam persen tinggi layar. Di HP dipendekkan lewat CSS.
 const Spiral = () => <div className="spiral" aria-hidden="true" />;
 const NamaBesar = () => (
@@ -81,7 +79,6 @@ export default function Halaman() {
             <canvas className="tiga" data-adegan="pesawat" aria-hidden="true" />
             <div className="tentang-judul"><h2>Tentang saya</h2><div className="bingkai"><Potret /></div></div>
             {profil.cv && <button type="button" className="tombol-cv" data-buka-cv><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.500 10.500L12 15.500l5.500-5M4 20.500h16" fill="none" stroke="currentColor" strokeWidth="2.800" strokeLinecap="round" strokeLinejoin="round" /></svg>Unduh CV</button>}
-            <Arahan lanjut={arahan.tentangLanjut}>{arahan.tentang}</Arahan>
             <div className="alt"><h3>{lembar.judul}</h3><p>{polos(lembar.baris.join(" "))}</p></div>
           </div>
         </section>
@@ -90,7 +87,6 @@ export default function Halaman() {
           <div className="lekat">
             <canvas className="tiga" data-adegan="warung" aria-hidden="true" />
             <div className="langkah">{langkah.map((l) => <div key={l.judul}><h2>{l.judul}</h2><p>{l.isi}</p></div>)}</div>
-            <Arahan>{arahan.proses}</Arahan>
           </div>
         </section>
 
@@ -110,7 +106,6 @@ export default function Halaman() {
               </svg>
               <ol>{perjalanan.map((p, i) => <li key={p.judul} style={{ left: 120 + i * 560 }}><h3>{p.judul}</h3><p>{p.isi}</p></li>)}</ol>
             </div>
-            <Arahan>{arahan.perjalanan}</Arahan>
           </div>
         </section>
 
@@ -124,7 +119,6 @@ export default function Halaman() {
             <div className="panah-keahlian">
               <button type="button" data-putar="-1" aria-label="Keahlian sebelumnya"><PanahSamping balik /></button>
               <button type="button" data-putar="1" aria-label="Keahlian berikutnya"><PanahSamping /></button>
-              <span aria-hidden="true" data-akhir={arahan.keahlianAkhir}>{arahan.keahlian}</span>
             </div>
           </div>
           {keahlian.map((k, i) => <i className="henti" key={k.judul} style={{ "--i": i } as React.CSSProperties} aria-hidden="true" />)}
