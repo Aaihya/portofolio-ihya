@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { celetuk, perjalanan, petunjukSetip, proyek, reaksi } from "@/data/isi";
-import { buatCat, LEBAR_NAMA, TINGGI_NAMA } from "./cat";
+import { buatCat, LEBAR_NAMA, TINGGI_NAMA, WARNA } from "./cat";
 import { gaya, LAMA_EMOSI, type Reaksi } from "./emosi";
 import { garisPerjalanan, titikSepanjang } from "./garis";
 import { buatHapusan } from "./hapus";
@@ -27,12 +27,12 @@ export function jalankan(akar: HTMLElement) {
 
   /* Ukuran halaman disimpan di sini, jadi browser tidak perlu menghitung tata letak di tiap frame. */
   const seksi = $$("main > section"), teman = $(".teman"), besar = $(".setip-besar");
-  const tata = { atas: [] as number[], tinggi: [] as number[], total: 1, kaki: 0, teman: { kiri: 0, lebar: 1, tinggi: 1 }, besar: { kiri: 0, atas: 0, lebar: 1, tinggi: 1, min: 0, maks: 0 } };
+  const tata = { atas: [] as number[], tinggi: [] as number[], total: 1, kaki: 0, teman: { kiri: 0, atas: 0, lebar: 1, tinggi: 1 }, besar: { kiri: 0, atas: 0, lebar: 1, tinggi: 1, min: 0, maks: 0 } };
   const ukurTata = () => {
     tata.atas = seksi.map((s) => s.offsetTop); tata.tinggi = seksi.map((s) => s.offsetHeight);
     tata.total = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     tata.kaki = $("#kontak").offsetTop + $(".kaki").offsetTop;
-    tata.teman = { kiri: teman.offsetLeft, lebar: teman.offsetWidth, tinggi: teman.offsetHeight };
+    tata.teman = { kiri: teman.offsetLeft, atas: teman.offsetTop, lebar: teman.offsetWidth, tinggi: teman.offsetHeight };
     const isi = $(".sampul-isi"), b = { kiri: besar.offsetLeft, atas: besar.offsetTop, lebar: besar.offsetWidth, tinggi: besar.offsetHeight };
     // Di laptop Setip berkeliling di kanan tulisan, di HP selebar layar.
     tata.besar = { ...b, min: media.matches ? 14 - b.kiri : Math.min(0, isi.offsetLeft + isi.offsetWidth + 24 - b.kiri), maks: innerWidth - b.kiri - b.lebar - (media.matches ? 14 : 34) };
@@ -93,11 +93,61 @@ export function jalankan(akar: HTMLElement) {
     if (tenang) { for (let i = 0; i <= N; i++) cat.kuas(...goresan2(i / N)); cat.angkat(); return; }
     gsap.to(o, { u: 1, duration: 2.4, ease: "sine.inOut", onUpdate() { while (ke <= o.u * N) cat.kuas(...goresan2(ke++ / N)); }, onComplete: () => cat.angkat() });
   };
-  $("#kontak .lekat").addEventListener("pointermove", (e) => { cat.kuas(...cat.keGambar(e)); }, dengar);
+  $("#kontak .lekat").addEventListener("pointermove", (e) => { if (!hapusan) cat.kuas(...cat.keGambar(e)); }, dengar);
   for (const n of ["pointerup", "pointercancel", "pointerleave"] as const) $("#kontak .lekat").addEventListener(n, () => cat.angkat(), dengar);
+
+  /* Menghapus warna: Setip meloncat ke nama, menggosok dengan kepalanya, lalu bersalto kembali ke garis footer.
+     x, y = letak ujung kepalanya di layar. */
+  let hapusan: { x: number; y: number; putar: number; skala: number; tl: gsap.core.Timeline } | null = null;
+  const kRemah = $<HTMLCanvasElement>(".remah-cat"), KEPALA = 0.2; // KEPALA = letak puncak kepala, dari atas badannya
+  const akhiriHapusan = (mendarat: boolean) => {
+    if (!hapusan) return; const x = hapusan.x; hapusan.tl.kill(); hapusan = null;
+    cat.kosongkan(); kRemah.width = kRemah.height = 0; tombolHapus.disabled = false; teman.style.transformOrigin = "";
+    jalanTeman.x = x - tata.teman.kiri - tata.teman.lebar / 2; jalanTeman.v = 0; jalanTeman.jadwal = waktu + 4;
+    if (mendarat) bereaksi(giliran("bersih", reaksi.bersih));
+  };
   tombolHapus.addEventListener("click", () => {
-    const o = { u: 0 }; let ke = 0; const N = 200, sapu = (u: number): [number, number] => { const b = Math.min(4, Math.floor(u * 5)), f = u * 5 - b; return [LEBAR_NAMA * (b % 2 ? 1 - f : f), TINGGI_NAMA * (b + 0.5) / 5]; };
-    cat.angkat(); gsap.to(o, { u: 1, duration: tenang ? 0 : 0.9, ease: "none", onUpdate() { while (ke <= o.u * N) cat.kuas(...sapu(ke++ / N), true); }, onComplete: () => cat.angkat() });
+    if (hapusan) return;
+    const k = cat.daerah(); if (!k) { bereaksi(reaksi.kosong[0]); return; }
+    if (tenang) { cat.kosongkan(); bereaksi(giliran("bersih", reaksi.bersih)); return; }
+    hapusRasa(); cat.angkat(); tombolHapus.disabled = true; balon.classList.remove("tampak");
+    // Digosok naik turun sambil bergeser ke kanan, hanya di daerah yang berwarna.
+    const x0 = Math.max(0, k.x0 - 25), x1 = Math.min(LEBAR_NAMA, k.x1 + 25);
+    const gosokan = Math.max(3, Math.ceil((x1 - x0) / 62)), N = gosokan * 14, lama = 0.55 + gosokan * 0.17;
+    const tepi = Array.from({ length: gosokan }, (_, i) => cat.tinggiHuruf(x0 + ((x1 - x0) * (i + 0.5)) / gosokan));
+    // Ujung tiap gosokan disamakan dengan awal gosokan berikutnya, supaya kepalanya tidak melompat.
+    for (let i = 1; i < gosokan; i++) { const j = i % 2 ? 0 : 1; tepi[i][j] = tepi[i - 1][j] = (j ? Math.max : Math.min)(tepi[i][j], tepi[i - 1][j]); }
+    const titik = (u: number): [number, number] => { const g = u * gosokan, b = Math.floor(g), f = g - b, s = f * f * (3 - 2 * f); const px = x0 + (x1 - x0) * u, [y0, y1] = tepi[Math.min(gosokan - 1, b)]; return [px, y0 + 8 + (b % 2 ? s : 1 - s) * (y1 - y0 - 16)]; };
+    const layarDari = (q: [number, number]) => { const r = kNama.getBoundingClientRect(); return [r.left + (q[0] / LEBAR_NAMA) * r.width, r.top + (q[1] / TINGGI_NAMA) * r.height]; };
+    const T = tata.teman, skala = Math.min(1.7, Math.max(1.15, (kNama.clientHeight * 0.62) / T.tinggi)), dasar = () => [innerWidth, innerHeight];
+    const rumah = () => { const [, H] = dasar(), naik = Math.max(0, window.scrollY + H - tata.kaki - 18); return T.atas - naik + T.tinggi * KEPALA; };
+    const o = { u: 0, a: 0, b: 0 }, awal = { x: T.kiri + jalanTeman.x + T.lebar / 2, y: rumah() }; let ke = 0;
+    const h = hapusan = { x: awal.x, y: awal.y, putar: 0, skala: 1, tl: gsap.timeline({ onComplete: () => akhiriHapusan(true) }) };
+    teman.style.transformOrigin = `50% ${KEPALA * 100}%`;
+    // Remah penghapus: merah muda dan sedikit warna yang ikut terangkat.
+    const induk = kRemah.getBoundingClientRect(), xr = kRemah.getContext("2d")!; kRemah.width = induk.width; kRemah.height = induk.height;
+    const remah: { x: number; y: number; vx: number; vy: number; a: number; w: string }[] = [], banyak = media.matches ? 1 : 2, batasY = tata.kaki - tata.atas[kini];
+    const gambarRemah = () => {
+      xr.clearRect(0, 0, kRemah.width, kRemah.height); xr.lineWidth = 4; xr.lineCap = "round";
+      for (const s of remah) {
+        if (s.y < batasY - 3 || s.vy < 0) { s.vy += 0.5; s.x += s.vx; s.y = Math.min(batasY - 3, s.y + s.vy); s.a += 0.14; } // menumpuk di garis footer
+        xr.strokeStyle = s.w; xr.beginPath(); xr.moveTo(s.x, s.y); xr.lineTo(s.x + Math.cos(s.a) * 7, s.y + Math.sin(s.a) * 3); xr.stroke();
+      }
+    };
+    const mulus = (t: number) => t * t * (3 - 2 * t);
+    h.tl.to(o, { a: 1, duration: 0.62, ease: "power1.inOut", onUpdate() {
+      const [tx, ty] = layarDari(titik(0)), e = mulus(o.a); h.x = awal.x + (tx - awal.x) * e; h.y = awal.y + (ty - awal.y) * e - Math.sin(o.a * Math.PI) * 70; h.putar = 206 * e; h.skala = 1 + (skala - 1) * e;
+    } }).to(o, { u: 1, duration: lama, ease: "sine.inOut", onUpdate() {
+      const lamaX = h.x, tuju = Math.round(o.u * N); let q = titik(o.u);
+      while (ke <= tuju) { q = titik(ke++ / N); cat.kuas(q[0], q[1], true); }
+      const [px, py] = layarDari(q); h.x = px; h.y = py; h.putar = 206 + Math.sin(o.u * gosokan * Math.PI) * 9 + (px - lamaX) * 0.4; h.skala = skala * (1 - Math.abs(Math.cos(o.u * gosokan * Math.PI)) * 0.05);
+      for (let i = 0; i < banyak; i++) remah.push({ x: px - induk.left, y: py - induk.top, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 5, a: Math.random() * 6, w: Math.random() < 0.6 ? ["#f7a3b5", "#ee7f98"][i % 2] : WARNA[Math.floor(Math.random() * WARNA.length)] });
+      gambarRemah();
+    } }).add(() => { cat.angkat(); cat.kosongkan(); awal.x = h.x; awal.y = h.y; }).to(o, { b: 1, duration: 0.7, ease: "power1.inOut", onUpdate() {
+      // Bersalto pulang, mendarat di garis footer.
+      const [min, maks] = daerah("kontak", innerWidth), tx = T.kiri + jepit(awal.x - T.kiri - T.lebar / 2, min, maks) + T.lebar / 2, e = mulus(o.b);
+      h.x = awal.x + (tx - awal.x) * e; h.y = awal.y + (rumah() - awal.y) * e - Math.sin(o.b * Math.PI) * 60; h.putar = 206 + 154 * e; h.skala = skala + (1 - skala) * e; gambarRemah();
+    } }).to(kRemah, { opacity: 0, duration: 0.25 }).set(kRemah, { clearProps: "opacity" });
   }, { signal: batal.signal });
 
   ScrollTrigger.create({ trigger: ".nama-cat", start: "top 60%", once: true, onEnter: catContoh });
@@ -162,7 +212,7 @@ export function jalankan(akar: HTMLElement) {
   /** Daerah jalan Setip di tiap bagian, dihitung dari sudut kanan bawah. Tulisan dan tombol dihindari. */
   const daerah = (id: string, W: number): [number, number] => {
     const penuh = (media.matches ? 12 : 46) - tata.teman.kiri;
-    if (media.matches) return [penuh, 0];
+    if (media.matches) return [id === "kontak" ? 150 - tata.teman.kiri : penuh, 0]; // di Kontak, tombol hapus di kiri jangan sampai tertutup
     return id === "tentang" ? [penuh, -W * 0.42] : id === "proses" ? [penuh, 0] : id === "perjalanan" ? [-W * 0.22, 0] : id === "keahlian" ? [-W * 0.42, 0] : [penuh * 0.55, 0];
   };
 
@@ -172,6 +222,7 @@ export function jalankan(akar: HTMLElement) {
   const giliran = (kunci: string, daftar: Reaksi[], mulai = 0) => { const n = urut[kunci] ?? 0; urut[kunci] = n + 1; return daftar[(mulai + n) % daftar.length]; };
   const hapusRasa = () => { if (!rasa) return; if (rasa.svg) pasangWajah(rasa.svg, null); rasa = null; ucap = ""; };
   const bereaksi = (paksa?: Reaksi) => {
+    if (hapusan) return; // sedang sibuk menghapus
     const id = seksi[Math.max(0, kini)].id, t = waktu, i = Math.round(p.proyek * proyek.length);
     pencetan = [...pencetan.filter((x) => t - x < 6), t];
     let r = paksa;
@@ -199,7 +250,7 @@ export function jalankan(akar: HTMLElement) {
     const id = seksi[i].id, akhir = tata.atas[i + 1] ?? tata.atas[i] + tata.tinggi[i], dalam = jepit((y + H * 0.5 - tata.atas[i]) / (akhir - tata.atas[i]));
     if (!media.matches) jarum.style.top = `${(((i + dalam) / seksi.length) * 100).toFixed(1)}%`;
     if (i !== kini) {
-      hapusRasa();
+      hapusRasa(); akhiriHapusan(false);
       if (kini >= 0) { catatan.textContent = tautan[i].textContent; catatan.classList.remove("tampak"); void catatan.offsetWidth; catatan.classList.add("tampak"); waktuCatatan = t; }
       kini = i; tautan.forEach((a, j) => (j === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); akar.dataset.bagian = id;
       tabNama.textContent = tautan[i].textContent; tabKe.textContent = `${i + 1}/${seksi.length}`;
@@ -217,6 +268,11 @@ export function jalankan(akar: HTMLElement) {
     }
     if (id === "proyek" && !tanpa3d()) return; // di sini yang tampil Setip 3D
 
+    if (hapusan) {
+      const h = hapusan, T = tata.teman;
+      letak(teman, `translate3d(${(h.x - T.kiri - T.lebar / 2).toFixed(1)}px,${(h.y - T.atas - T.tinggi * KEPALA).toFixed(1)}px,0) rotate(${h.putar.toFixed(1)}deg) scale(${h.skala.toFixed(3)})`);
+      gerakTeman({ fase: t * 21, jalan: 0.85, lambai: 0, lirik: [Math.sin(t * 9) * 0.6, -0.8], t, gaya: null }); diam = 0; balon.classList.remove("tampak"); return;
+    }
     const [min, maks] = daerah(id, W), putaran = (y / (H * 2.2)) % 2, ikut = laju > 25 ? maks + (min - maks) * (putaran < 1 ? putaran : 2 - putaran) : null;
     const j = berjalan(jalanTeman, t, dt, min, maks, tata.teman.lebar, !!rasa || tidur, ikut), x = jalanTeman.x;
     // Di halaman terakhir Setip berdiri di atas garis footer.
@@ -257,6 +313,15 @@ export function jalankan(akar: HTMLElement) {
     ukurBalon.l = balon3d.offsetWidth; ukurBalon.t = balon3d.offsetHeight; ukurBalon.kiri = 40; ukurBalon.kanan = innerWidth - 12; ukurBalon.atas = 1e4;
     if (kt && media.matches) { ukurBalon.kiri = 12; ukurBalon.atas = kt.offsetTop - 26; }
     else if (kt?.classList.contains("di-kiri")) ukurBalon.kiri = kt.offsetLeft + kt.offsetWidth + 22; else if (kt) ukurBalon.kanan = kt.offsetLeft - 22;
+  };
+  /* Garis tepi kartu mengikuti ukuran kartunya. Pulpen berjalan di garis yang sama. */
+  const ukurTepi = () => {
+    const ukuran = kartu.map((k) => [k.offsetWidth, k.offsetHeight]);
+    kartu.forEach((k, i) => {
+      const [w, h] = ukuran[i], a = 1.5, b = w - 1.5, c = h - 1.5;
+      const d = `M${a + 6} ${a}H${b - 10}Q${b} ${a} ${b} ${a + 10}V${c - 7}Q${b} ${c} ${b - 7} ${c}H${a + 12}Q${a} ${c} ${a} ${c - 12}V${a + 6}Q${a} ${a} ${a + 7} ${a}`;
+      k.querySelector(".tepi-kartu path")!.setAttribute("d", d); k.style.setProperty("--garis", `path("${d}")`);
+    });
   };
   const teks = () => {
     pilih(langkah, Math.min(3, Math.floor(p.proses * 4)));
@@ -451,10 +516,10 @@ export function jalankan(akar: HTMLElement) {
   const layarSentuh = window.matchMedia("(hover: none)").matches;
   let lebarLama = 0, tunggu = 0;
   // Di HP, bilah alamat yang naik turun bukan perubahan ukuran layar.
-  const ukur = () => { if (innerWidth === lebarLama && layarSentuh) return; lebarLama = innerWidth; ukurJalur(); cat.ukur(); ukurTata(); ukurKartu(); };
+  const ukur = () => { if (innerWidth === lebarLama && layarSentuh) return; lebarLama = innerWidth; ukurJalur(); cat.ukur(); ukurTata(); ukurTepi(); ukurKartu(); };
   ScrollTrigger.addEventListener("refresh", ukurTata); ukurTata();
   const pengawas = new ResizeObserver(ukurTata); pengawas.observe(document.body); // tinggi halaman berubah, misalnya saat huruf selesai dimuat
-  document.fonts.ready.then(() => { if (mati) return; lebarLama = innerWidth; ukurJalur(); cat.ukur(); ScrollTrigger.refresh(); ukurTata(); pembuka(tenang || window.scrollY > 200); });
+  document.fonts.ready.then(() => { if (mati) return; lebarLama = innerWidth; ukurJalur(); cat.ukur(); ScrollTrigger.refresh(); ukurTata(); ukurTepi(); pembuka(tenang || window.scrollY > 200); });
   window.addEventListener("resize", () => { clearTimeout(tunggu); tunggu = window.setTimeout(ukur, 180); }, dengar);
 
   return () => { mati = true; batal.abort(); intip.disconnect(); pengawas.disconnect(); gsap.ticker.remove(detak); ScrollTrigger.removeEventListener("refresh", ukurTata); lari?.kill(); };

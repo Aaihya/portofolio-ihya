@@ -159,7 +159,7 @@ export const celetuk = {
   langkah: ["Berantakan. Saya suka.", "Bagian saya nih!", "Mulai rapi, kan?", "Cakep. Saya istirahat dulu."],
   perjalanan: "Itu si Pulpen. Tulisannya nggak bisa saya hapus.",
   keahlian: "Remah saya jangan dibuang, bisa jadi kata.",
-  kontak: "Warnai saja. Kali ini nggak saya hapus.",
+  kontak: "Warnai saja. Nanti saya yang bersihkan.",
 };
 
 /* Emosi Setip saat dipencet, berurutan di tiap bagian. Pilihan emosinya ada di lib/emosi.ts. */
@@ -174,6 +174,8 @@ export const reaksi: Record<string, Reaksi[]> = {
   terus: [["pusing", "Sudah, sudah. Saya pusing."], ["ngambek", "Saya ini penghapus, bukan tombol."]], // kalau dipencet berkali-kali
   bangun: [["kaget", "Hah! Saya nggak tidur, kok."]],
   unduh: [["senang", "Asyik! Semoga cocok, ya."]],
+  bersih: [["pusing", "Bersih! Tapi kepala saya jadi pusing."], ["keren", "Kinclong. Silakan dicoret lagi."], ["geli", "Hihihi, geli juga dipakai menggosok."]], // setelah menghapus warna di Kontak
+  kosong: [["mikir", "Sudah bersih, kok. Coba warnai dulu."]],
   batal: [["mikir", "Oke, saya simpan dulu."]],
 };
 export const petunjukSetip = { lanjut: "Usap ke atas, ceritanya masih lanjut.", tunggu: "Sebentar, saya gambar dulu." };

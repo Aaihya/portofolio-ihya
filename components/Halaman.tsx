@@ -19,6 +19,13 @@ const kontak = [
 ].filter(Boolean) as { label: string; url: string }[];
 
 const SetipTombol = () => <button type="button" className="sentuh" data-setip aria-label="Sapa Setip"><Setip /></button>;
+/* Garis tepi kartu yang digambar si Pulpen. Bentuk garisnya diisi lib/jalankan.ts, mengikuti ukuran kartu. */
+const TepiKartu = () => (
+  <>
+    <svg className="tepi-kartu" aria-hidden="true"><path pathLength="1" /></svg>
+    <svg className="pena-kartu" viewBox="0 0 60 60" aria-hidden="true"><g stroke="#23294a" strokeWidth="3" strokeLinejoin="round"><path d="M1 59L6 44l9 9z" fill="#e8e3d2" /><path d="M6 44L38 12l9 9-32 32z" fill="#fff" /><path d="M25 25L43 7q7-3 10 0t0 10L34 34z" fill="#2f55c8" /><path d="M19 36v.500M26 41v.500" strokeWidth="4" strokeLinecap="round" /></g></svg>
+  </>
+);
 const tinggi = (n: number) => ({ "--t": n }) as React.CSSProperties; // panjang bagian, dalam persen tinggi layar. Di HP dipendekkan lewat CSS.
 const Spiral = () => <div className="spiral" aria-hidden="true" />;
 const NamaBesar = () => (
@@ -116,9 +123,10 @@ export default function Halaman() {
             <canvas className="tiga" data-adegan="proyek" aria-hidden="true" />
             <button type="button" className="setip-3d" data-setip aria-label="Sapa Setip" />
             <div className="kartu-kartu">
-              <article className="kartu di-kanan"><h2>Proyek</h2><p>Ikuti Setip. Di tiap perhentian ada yang ia bangun. Pencet Berikutnya, nanti dia lari duluan.</p></article>
+              <article className="kartu di-kanan"><TepiKartu /><h2>Proyek</h2><p>Ikuti Setip. Di tiap perhentian ada yang ia bangun. Pencet Berikutnya, nanti dia lari duluan.</p></article>
               {proyek.map((p, i) => (
                 <article className={`kartu ${i % 2 ? "di-kanan" : "di-kiri"}`} key={p.nama}>
+                  <TepiKartu />
                   <p className={p.contoh ? "keterangan contoh" : "keterangan"}>{p.keterangan}</p>
                   <h3>{p.nama}</h3>
                   <p>{p.cerita}</p>
@@ -140,6 +148,7 @@ export default function Halaman() {
               <h2>Punya coretan yang mau dijadikan sesuatu?</h2>
               {profil.email && <p className="surel"><a href={`mailto:${profil.email}`}>{profil.email}</a><button type="button" className="teks" data-salin={profil.email}>salin</button></p>}
             </div>
+            <canvas className="remah-cat" aria-hidden="true" />
             <div className="nama-cat">
               <canvas role="img" aria-label={`Tulisan ${profil.panggilan} yang bisa diwarnai dengan kursor`} />
               <p className="ajakan-warna">Usap hurufnya biar berwarna.</p>
