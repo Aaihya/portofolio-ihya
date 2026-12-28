@@ -17,7 +17,7 @@ function gambarLembar(font: string) {
   x.strokeStyle = "#f09a9a"; x.lineWidth = 3; x.beginPath(); x.moveTo(128, 0); x.lineTo(128, 1485); x.stroke();
   x.fillStyle = TINTA; x.font = `800 92px ${font}`; x.fillText(lembar.judul, 164, 172);
   x.strokeStyle = "#f59ab0"; x.lineWidth = 9; x.lineCap = "round"; x.beginPath(); x.moveTo(168, 204); x.quadraticCurveTo(480, 188, 800, 206); x.stroke();
-  x.font = `500 46px ${font}`;
+  x.font = `500 45px ${font}`;
   lembar.baris.forEach((b, i) => {
     let px = 168; const y = 326 + i * 74;
     b.split(/(~~.+?~~|==.+?==)/).filter(Boolean).forEach((k) => {
@@ -83,10 +83,10 @@ export function buatAdeganPesawat(font: string): Adegan {
   const asal = (geo.attributes.position.array as Float32Array).slice();
   const bahan = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { uTeks: { value: gambarLembar(font) }, uLipat: { value: 0 } },
+    uniforms: { uTeks: { value: gambarLembar(font) }, uLipat: { value: 0 }, uHapus: { value: 0 } },
     vertexShader: `varying vec2 vU; varying vec3 vP; void main(){ vU=uv; vec4 m=modelViewMatrix*vec4(position,1.); vP=m.xyz; gl_Position=projectionMatrix*m; }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D uTeks; uniform float uLipat; varying vec2 vU; varying vec3 vP;
+      uniform sampler2D uTeks; uniform float uLipat, uHapus; varying vec2 vU; varying vec3 vP;
       float segmen(vec2 p, vec2 a, vec2 b){ vec2 d=b-a; return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.)); }
       void main(){
         vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
@@ -99,6 +99,9 @@ export function buatAdeganPesawat(font: string): Adegan {
         c -= .075*(1.-smoothstep(.0,.014,k));
         vec2 tepi = min(vU,1.-vU)*vec2(${P.toFixed(2)},${T.toFixed(2)});
         float g = 1.-smoothstep(.006,.014,min(tepi.x,tepi.y));
+        // Tulisannya dihapus menyilang, menyisakan kertas polos untuk halaman berikutnya.
+        float tepiHapus = vU.x*.35 + (1.-vU.y)*.65 + sin(vU.x*38.)*.018 + sin(vU.y*61.)*.012;
+        c = mix(c, vec3(1.,.992,.976), smoothstep(tepiHapus-.012, tepiHapus+.012, uHapus*1.1-.05));
         c = mix(c*redup, vec3(.137,.16,.29), g);
         gl_FragColor = vec4(c,1.);
       }`,
@@ -144,7 +147,8 @@ export function buatAdeganPesawat(font: string): Adegan {
   };
   return {
     scene, kamera, ukuran,
-    gambar(p, t) {
+    gambar(asli, t) {
+      const p = Math.min(1, asli / 0.74), hapus = mulus(0.74, 0.86, asli), masuk = mulus(0.83, 0.97, asli); // masuk = kertas memenuhi layar
       const terbang = jepit(p / 0.42), badan = 1 - mulus(0.4, 0.54, p), f2 = 1 - mulus(0.52, 0.64, p), f1 = 1 - mulus(0.62, 0.76, p);
       bentuk(f1, f2, badan);
       const e = terbang * terbang * (3 - 2 * terbang);
@@ -157,9 +161,16 @@ export function buatAdeganPesawat(font: string): Adegan {
       kertas.quaternion.slerpQuaternions(q1, q2, buka);
       kertas.position.copy(pos); kertas.position.y += Math.sin(t * 1.6) * 0.03;
       kertas.scale.setScalar(campur(0.62, kertas.userData.s ?? 1, buka));
-      bahan.uniforms.uLipat.value = campur(1, 0.25, mulus(0.6, 0.8, p));
+      bahan.uniforms.uLipat.value = campur(1, 0.25, mulus(0.6, 0.8, p)) * (1 - masuk);
+      bahan.uniforms.uHapus.value = hapus;
+      if (masuk > 0) {
+        const penuh = Math.max((2 * Math.tan((16 * Math.PI) / 180) * kamera.position.z * kamera.aspect) / P, (2 * Math.tan((16 * Math.PI) / 180) * kamera.position.z) / T) * 1.12;
+        kertas.position.lerp(maju.set(0, 0, 0), masuk);
+        kertas.quaternion.slerp(q2.identity(), masuk);
+        kertas.scale.setScalar(campur(kertas.scale.x, penuh, masuk * masuk));
+      }
       bayang.position.set(pos.x + 0.22, pos.y - 0.24, -1.3); bayang.rotation.z = -0.045;
-      bayang.scale.set(campur(1, P * 1.35, buka), campur(1.3, T * 1.25, buka), 1); bayang.material.uniforms.uA.value = 0.35 + 0.65 * buka;
+      bayang.scale.set(campur(1, P * 1.35, buka), campur(1.3, T * 1.25, buka), 1); bayang.material.uniforms.uA.value = (0.35 + 0.65 * buka) * (1 - masuk);
     },
   };
 }

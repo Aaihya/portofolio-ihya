@@ -1,4 +1,4 @@
-/* Kanvas 2D yang bisa dihapus: coretan di sampul dan arang di bagian kontak. */
+/* Kanvas 2D yang bisa dihapus: coretan di layar awal dan arang di bagian kontak. */
 export type Hapusan = { sapu: (x: number, y: number, r: number) => void; ulang: () => void; lebar: () => number; tinggi: () => number };
 
 export function buatHapusan(c: HTMLCanvasElement, jenis: "sampul" | "kontak"): Hapusan {
@@ -10,7 +10,9 @@ export function buatHapusan(c: HTMLCanvasElement, jenis: "sampul" | "kontak"): H
     w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d;
     x.setTransform(d, 0, 0, d, 0, 0); x.lineCap = x.lineJoin = "round"; x.globalCompositeOperation = "source-over"; lama = null;
     if (jenis === "sampul") {
-      const n = Math.round((w * h) / 17000);
+      x.fillStyle = "#fbfaf6"; x.fillRect(0, 0, w, h);
+      x.fillStyle = "#cdd5e6"; for (let a = 14; a < w; a += 28) for (let b = 14; b < h; b += 28) x.fillRect(a, b, 2, 2);
+      const n = Math.round((w * h) / 9000);
       for (let i = 0; i < n; i++) {
         x.strokeStyle = ["#2f55c8", "#23294a", "#2f55c8", "#8c93b0", "#ee7f98"][i % 5]; x.lineWidth = 1.8 + rnd() * 1.8;
         let px = rnd() * w, py = rnd() * h; const m = rnd(), besar = 26 + rnd() * 74;

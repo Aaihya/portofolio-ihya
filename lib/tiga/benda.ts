@@ -43,7 +43,7 @@ const isiBenda: Record<NamaBenda, (s: Sketsa) => void> = {
       s.di(x as number, 0, k * 0.3, r as number);
       s.tambah(kotak(2.1, 0.85, 1), W.kayu, { p: [0, 0.43, 0.2] });
       s.tambah(kotak(2.3, 0.1, 1.2), W.putih, { p: [0, 0.9, 0.2] });
-      [[-1, -0.6], [1, -0.6], [-1, 0.75], [1, 0.75]].forEach(([a, b]) => s.tambah(tabung(0.045, 0.045, 2.3, 6), W.kayu, { p: [a, 1.15, b] }));
+      [[-1, -0.6, 2.5], [1, -0.6, 2.5], [-1, 0.75, 2.06], [1, 0.75, 2.06]].forEach(([a, b, h]) => s.tambah(tabung(0.045, 0.045, h, 6), W.kayu, { p: [a, h / 2, b] }));
       for (let i = 0; i < 6; i++) s.tambah(kotak(0.4, 0.07, 1.75), i % 2 ? W.putih : (w as string), { p: [-1 + i * 0.4, 2.35, 0.15], r: [0.32, 0, 0] });
       for (let i = 0; i < 8; i++) s.tambah(bola(0.15, 9), [W.oranye, W.hijau, W.merah][(i + k) % 3], { p: [-0.75 + (i % 4) * 0.5, 1.08, i < 4 ? 0 : 0.42], tepi: 90 });
     });
@@ -169,7 +169,7 @@ export function buatWarung(): HasilSketsa {
   s.tambah(kotak(3, 1.9, 0.1), W.kuning, { p: [0, 1.1, -1] }); s.tambah(kotak(0.1, 1.9, 1.5), W.kuning, { p: [-1.5, 1.1, -0.3] });
   s.tambah(kotak(2.9, 0.8, 0.55), W.tua, { p: [0.05, 0.56, 0.55] }); s.tambah(kotak(3.1, 0.1, 0.8), W.kayu, { p: [0.05, 1, 0.6] });
   for (let i = 0; i < 6; i++) s.tambah(kotak(0.05, 0.66, 0.03), W.tua, { p: [-1.2 + i * 0.5, 0.55, 0.84] });
-  [[-1.5, 1.1], [1.6, 1.1], [1.6, -1]].forEach(([x, z]) => s.tambah(tabung(0.06, 0.06, 2.5, 7), W.kayu, { p: [x, 1.35, z] }));
+  [[-1.5, 1.1, 2.26], [1.6, 1.1, 2.26], [1.6, -1, 2.38]].forEach(([x, z, h]) => s.tambah(tabung(0.06, 0.06, h, 7), W.kayu, { p: [x, 0.12 + h / 2, z] }));
   for (let i = 0; i < 8; i++) s.tambah(kotak(0.46, 0.08, 1.5), i % 2 ? W.putih : W.merah, { p: [-1.6 + i * 0.46, 2.6, 0.85], r: [0.36, 0, 0] });
   s.tambah(kotak(3.7, 0.08, 1.5), W.merah, { p: [0, 2.68, -0.55], r: [-0.22, 0, 0] });
   s.tambah(kotak(1.9, 0.55, 0.08), W.putih, { p: [0, 3.2, 0.25] }); s.tambah(kotak(1.2, 0.08, 0.03), W.gelap, { p: [0, 3.28, 0.3] }); s.tambah(kotak(0.7, 0.08, 0.03), W.oranye, { p: [0, 3.1, 0.3] });

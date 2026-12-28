@@ -6,11 +6,12 @@ import { keahlian, langkah, lembar, perjalanan, profil, proyek } from "@/data/is
 import { teknologi } from "@/lib/teknologi";
 import { garisPerjalanan, LEBAR_JALUR, TINGGI_JALUR } from "@/lib/garis";
 import { jalankan } from "@/lib/jalankan";
+import Potret from "./Potret";
 import Setip from "./Setip";
 
 const bagian = [
-  ["sampul", "Sampul"], ["tentang", "Tentang"], ["proses", "Proses"], ["perjalanan", "Perjalanan"],
-  ["keahlian", "Keahlian"], ["proyek", "Proyek"], ["kontak", "Kontak"],
+  ["sampul", "Halaman depan"], ["tentang", "Tentang saya"], ["proses", "Cara kerja saya"], ["perjalanan", "Perjalanan saya"],
+  ["keahlian", "Keahlian saya"], ["proyek", "Proyek saya"], ["kontak", "Kontak saya"],
 ];
 const kontak = [
   profil.email && { label: profil.email, url: `mailto:${profil.email}` },
@@ -41,9 +42,10 @@ export default function Halaman() {
 
   return (
     <div ref={akar} className="buku">
+      <div className="layar-awal" aria-hidden="true"><canvas className="coretan" /><canvas className="serbuk" /></div>
       <nav className="penggaris" aria-label="Bagian halaman">
         <ol>{bagian.map(([id, n]) => <li key={id}><a href={`#${id}`}><span>{n}</span></a></li>)}</ol>
-        <i className="jarum" aria-hidden="true" />
+        <div className="jarum" aria-hidden="true"><i /><span className="catatan" /></div>
       </nav>
 
       <main>
@@ -54,22 +56,20 @@ export default function Halaman() {
             <p className="peran">{profil.peran}</p>
             <p className="kalimat">{profil.kalimat}</p>
           </div>
-          <canvas className="coretan" data-hapus="sampul" aria-hidden="true" />
-          <div className="setip-besar"><p className="balon">Sebentar, saya rapikan dulu.</p><Setip /></div>
+          <div className="setip-besar"><p className="balon" /><Setip /></div>
         </section>
 
-        <section className="tentang" id="tentang" style={{ height: "420vh" }}>
+        <section className="tentang" id="tentang" style={{ height: "560vh" }}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga" data-adegan="pesawat" aria-hidden="true" />
-            <div className="tentang-judul"><h2>Tentang saya</h2><p>Terlipat rapi di dalam pesawat kertas. Scroll untuk membukanya.</p></div>
+            <div className="tentang-judul"><h2>Tentang saya</h2><div className="bingkai"><Potret /></div></div>
             <div className="alt"><h3>{lembar.judul}</h3><p>{polos(lembar.baris.join(" "))}</p></div>
           </div>
         </section>
 
-        <section className="proses" id="proses" style={{ height: "520vh" }}>
+        <section className="proses" id="proses" style={{ height: "540vh" }}>
           <div className="lekat">
-            <Spiral />
             <canvas className="tiga" data-adegan="warung" aria-hidden="true" />
             <div className="langkah">{langkah.map((l) => <div key={l.judul}><h2>{l.judul}</h2><p>{l.isi}</p></div>)}</div>
           </div>
@@ -94,13 +94,13 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="keahlian" id="keahlian" style={{ height: "520vh" }}>
+        <section className="keahlian" id="keahlian" style={{ height: `${keahlian.length * 125}vh` }}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga bisa-tarik" data-adegan="remah" aria-hidden="true" />
             <h2>Yang tersisa dari banyak menghapus</h2>
-            <div className="kelompok">{keahlian.map((k) => <div key={k.judul}><h3>{k.judul}</h3><p>{k.isi}</p><p className="alt">{k.kata.join(", ")}</p></div>)}</div>
-            <p className="petunjuk">Tarik untuk memutar remahnya</p>
+            <div className="kelompok">{keahlian.map((k, i) => <div key={k.judul}><p className="hitungan">{i + 1} dari {keahlian.length}</p><h3>{k.judul}</h3><p>{k.isi}</p><p className="alt">{k.kata.join(", ")}</p></div>)}</div>
+            <p className="petunjuk">Tarik remahnya untuk memutar</p>
           </div>
         </section>
 

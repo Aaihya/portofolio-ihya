@@ -21,17 +21,16 @@ export const profil = {
 export const lembar = {
   judul: "Halo, saya Ihya",
   baris: [
-    "Tinggal di Bekasi, kuliah di PSTI",
-    "UPI Purwakarta.",
+    "Tinggal di Bekasi. Kuliah di",
+    "==Universitas Pendidikan Indonesia==,",
+    "jurusan Pendidikan Sistem dan",
+    "Teknologi Informasi.",
     "",
     "Saya ~~cuma~~ merancang tampilan,",
     "lalu membangun ==aplikasi webnya==.",
     "",
     "Paling betah di proyek yang mulai",
     "dari ngobrol dengan penggunanya.",
-    "",
-    "Sekarang: ==mencari tempat magang==,",
-    "6 bulan, mulai Januari 2027.",
   ],
 };
 
@@ -39,25 +38,29 @@ export const langkah = [
   { judul: "Semua mulai dari coretan.", isi: "Garisnya ke mana-mana, dan memang begitu seharusnya." },
   { judul: "Yang salah dihapus.", isi: "Garis bantu hilang, bentuknya mulai kelihatan." },
   { judul: "Yang pas ditebalkan.", isi: "Alur, tampilan, dan data mulai saling cocok." },
-  { judul: "Sampai jadi sesuatu yang dipakai orang.", isi: "Baru di sini saya berhenti menghapus." },
+  { judul: "Sampai jadi sesuatu yang bermanfaat untuk orang lain.", isi: "Baru di sini saya berhenti menghapus." },
 ];
 
 /* `gambar` menentukan bentuk yang digoreskan pulpen: rumah, sekolah, kampus, orang, piala, laptop, tanya */
 export const perjalanan: { gambar: "rumah" | "sekolah" | "kampus" | "orang" | "piala" | "laptop" | "tanya"; judul: string; isi: string }[] = [
   { gambar: "rumah", judul: "Bekasi", isi: "Rumah, dan titik awal garis ini." },
   { gambar: "sekolah", judul: "SMA Future Gate", isi: "Jurusan IPA." },
-  { gambar: "kampus", judul: "UPI Purwakarta", isi: "Pendidikan Sistem dan Teknologi Informasi." },
-  { gambar: "orang", judul: "HIMA PSTI", isi: "Staf bidang Pendidikan, staf terbaik Triwulan I." },
+  { gambar: "kampus", judul: "Universitas Pendidikan Indonesia", isi: "Pendidikan Sistem dan Teknologi Informasi." },
+  { gambar: "orang", judul: "Himpunan Mahasiswa", isi: "Staf bidang Pendidikan, terpilih jadi staf terbaik Triwulan I." },
   { gambar: "piala", judul: "Digdaya x Hackathon 2026", isi: "Semifinalis, diadakan Bank Indonesia." },
-  { gambar: "laptop", judul: "Sertifikat", isi: "MTCNA dan AWS." },
-  { gambar: "tanya", judul: "Berikutnya?", isi: "Magang 6 bulan, mulai Januari 2027." },
+  { gambar: "laptop", judul: "Sertifikat", isi: "MikroTik (MTCNA) dan AWS Academy." },
+  { gambar: "tanya", judul: "Berikutnya?", isi: "Semoga diri ini bisa melangkah lebih jauh dan membantu lebih banyak orang." },
 ];
 
+/* Mengikuti daftar keahlian di LinkedIn. Jumlah kata per kelompok bebas, ukurannya menyesuaikan. */
 export const keahlian = [
-  { judul: "Rancangan", kata: ["Figma", "Wireframe", "Riset pengguna"], isi: "Dari wawancara sampai layar yang bisa diklik." },
-  { judul: "Web", kata: ["Next.js", "Laravel", "PHP"], isi: "Tampilan di depan, data di belakang." },
-  { judul: "AI", kata: ["RAG", "Fine-tuning", "Chatbot"], isi: "Model yang menjawab dari dokumen, bukan dari tebakan." },
-  { judul: "Jaringan", kata: ["MikroTik", "AWS"], isi: "Supaya yang dibangun bisa sampai ke pengguna." },
+  { judul: "Bahasa", kata: ["Python", "TypeScript", "JavaScript"], isi: "Huruf-huruf sebelum jadi cerita." },
+  { judul: "Web", kata: ["Next.js", "Node.js", "FastAPI", "Django", "REST API"], isi: "Tampilan di depan, data di belakang." },
+  { judul: "Rancangan", kata: ["Figma", "UI Design", "UX Design", "User Research", "Prototyping", "Usability Testing"], isi: "Dari wawancara sampai layar yang bisa diklik." },
+  { judul: "AI", kata: ["Machine Learning", "Generative AI", "RAG", "Prompt Engineering"], isi: "Model yang menjawab dari dokumen, bukan dari tebakan." },
+  { judul: "Data", kata: ["Data Science", "Data Engineering", "Apache Kafka"], isi: "Membaca pola dari yang kelihatannya acak." },
+  { judul: "Jaringan dan cloud", kata: ["AWS", "Google Cloud", "MikroTik", "DevOps"], isi: "Supaya yang dibangun bisa sampai ke pengguna." },
+  { judul: "Kerja bareng", kata: ["Kepemimpinan", "Kerja Tim", "Public Speaking", "Design Thinking"], isi: "Yang tidak kelihatan di kode, tapi terasa di tim." },
 ];
 
 export type NamaBenda = "pasar" | "kelas" | "pabrik" | "arsip" | "desa" | "pelabuhan" | "kota" | "themis" | "papan";
@@ -90,7 +93,7 @@ const semuaProyek: Proyek[] = [
   {
     nama: "Zoa Course", keterangan: "Website tempat les",
     cerita: "Website untuk tempat les Zoa Course, supaya orang tua dan calon murid bisa mengenal tempatnya sebelum datang.",
-    peran: "Tampilan (UI)",
+    peran: "Landing page dan tampilan",
     teknologi: ["laravel", "php"], celetuk: "Di kelas, saya paling sering dipinjam.",
   },
   {
