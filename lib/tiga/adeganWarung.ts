@@ -15,7 +15,7 @@ export function buatAdeganWarung(): Adegan {
   return {
     scene, kamera,
     ukuran(a) {
-      const sempit = a < 0.9;
+      const sempit = a <= 1;
       jauh = sempit ? 24 : 15.5; geserX = sempit ? 0 : -2.7 * Math.min(1.25, a / 1.78); geserY = sempit ? 2.3 : 0.25;
     },
     gambar(p, t, _dt, denyut) {

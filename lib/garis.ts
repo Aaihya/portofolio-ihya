@@ -22,3 +22,29 @@ export const garisPerjalanan = perjalanan.reduce((d, p, i) => {
     : ` C${a + 100} ${B + 16} ${a + 190} ${B - 20} ${a + 168} ${B - 62} C${a + 150} ${B - 88} ${a + 112} ${B - 56} ${a + 138} ${B - 22} C${a + 160} ${B + 6} ${x - 40} ${B + 4} ${x} ${B}`;
   return `${d}${sambung} ${gambar[p.gambar](x)}`;
 }, "");
+
+/** Titik-titik di sepanjang garis, berjarak sama. Dihitung sendiri karena getPointAtLength lambat sekali di HP. */
+export function titikSepanjang(d: string, n: number) {
+  const titik: [number, number][] = []; let x = 0, y = 0;
+  const ke = (a: number, b: number) => { titik.push([a, b]); x = a; y = b; };
+  for (const [, k, isi] of d.matchAll(/([MLHVQC])([^MLHVQC]*)/g)) {
+    const a = isi.trim().split(/[\s,]+/).map(Number);
+    if (k === "H") ke(a[0], y); else if (k === "V") ke(x, a[0]); else if (k === "M" || k === "L") ke(a[0], a[1]);
+    else {
+      const x0 = x, y0 = y, L = 24;
+      for (let i = 1; i <= L; i++) {
+        const t = i / L, s = 1 - t;
+        if (k === "Q") ke(s * s * x0 + 2 * s * t * a[0] + t * t * a[2], s * s * y0 + 2 * s * t * a[1] + t * t * a[3]);
+        else ke(s ** 3 * x0 + 3 * s * s * t * a[0] + 3 * s * t * t * a[2] + t ** 3 * a[4], s ** 3 * y0 + 3 * s * s * t * a[1] + 3 * s * t * t * a[3] + t ** 3 * a[5]);
+      }
+    }
+  }
+  const jarak = [0]; for (let i = 1; i < titik.length; i++) jarak.push(jarak[i - 1] + Math.hypot(titik[i][0] - titik[i - 1][0], titik[i][1] - titik[i - 1][1]));
+  const total = jarak[jarak.length - 1], hasil: { x: number; y: number }[] = [];
+  for (let i = 0, j = 0; i <= n; i++) {
+    const L = (i / n) * total; while (j < jarak.length - 2 && jarak[j + 1] < L) j++;
+    const f = (L - jarak[j]) / (jarak[j + 1] - jarak[j] || 1);
+    hasil.push({ x: titik[j][0] + (titik[j + 1][0] - titik[j][0]) * f, y: titik[j][1] + (titik[j + 1][1] - titik[j][1]) * f });
+  }
+  return hasil;
+}

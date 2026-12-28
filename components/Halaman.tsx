@@ -15,9 +15,11 @@ const bagian = [
 ];
 const kontak = [
   { label: "LinkedIn", url: profil.linkedin },
-  profil.cv && { label: "Unduh CV", url: profil.cv },
+  profil.github && { label: "GitHub", url: profil.github },
 ].filter(Boolean) as { label: string; url: string }[];
 
+const SetipTombol = () => <button type="button" className="sentuh" data-setip aria-label="Sapa Setip"><Setip /></button>;
+const tinggi = (n: number) => ({ "--t": n }) as React.CSSProperties; // panjang bagian, dalam persen tinggi layar. Di HP dipendekkan lewat CSS.
 const Spiral = () => <div className="spiral" aria-hidden="true" />;
 const NamaBesar = () => (
   <svg className="nama-besar" viewBox="0 0 900 330" aria-hidden="true">
@@ -45,6 +47,7 @@ export default function Halaman() {
         <ol>{bagian.map(([id, n]) => <li key={id}><a href={`#${id}`} data-lompat><span>{n}</span></a></li>)}</ol>
         <div className="jarum" aria-hidden="true"><i /><span className="catatan" /></div>
       </nav>
+      <button type="button" className="tab-isi" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7q8-1.500 16 0M4 12.500q8-1.500 16 0M4 18q6-1.500 11 0" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinecap="round" /></svg><span className="tab-nama">Halaman depan</span><b className="tab-ke">1/{bagian.length}</b></button>
 
       <main>
         <section className="sampul" id="sampul">
@@ -54,32 +57,37 @@ export default function Halaman() {
             <p className="peran">{profil.peran}</p>
             <p className="kalimat">{profil.kalimat}</p>
           </div>
-          <div className="setip-besar"><p className="balon" /><Setip /></div>
+          <a className="mulai-sini" href="#tentang" data-lompat>
+            <svg viewBox="0 0 30 34" aria-hidden="true"><path d="M15 3q-1.500 12 0 26M5 19q6 4 10 11 4-7 10-11" fill="none" stroke="currentColor" strokeWidth="3.400" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span className="pakai-tetikus">Scroll ke bawah buat mulai</span><span className="pakai-jari">Usap ke atas buat mulai</span>
+          </a>
+          <div className="setip-besar"><p className="balon" /><SetipTombol /></div>
         </section>
 
-        <section className="tentang" id="tentang" style={{ height: "560vh" }}>
+        <section className="tentang" id="tentang" style={tinggi(560)}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga" data-adegan="pesawat" aria-hidden="true" />
             <div className="tentang-judul"><h2>Tentang saya</h2><div className="bingkai"><Potret /></div></div>
+            {profil.cv && <button type="button" className="tombol-cv" data-buka-cv><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.500 10.500L12 15.500l5.500-5M4 20.500h16" fill="none" stroke="currentColor" strokeWidth="2.800" strokeLinecap="round" strokeLinejoin="round" /></svg>Unduh CV</button>}
             <div className="alt"><h3>{lembar.judul}</h3><p>{polos(lembar.baris.join(" "))}</p></div>
           </div>
         </section>
 
-        <section className="proses" id="proses" style={{ height: "540vh" }}>
+        <section className="proses" id="proses" style={tinggi(540)}>
           <div className="lekat">
             <canvas className="tiga" data-adegan="warung" aria-hidden="true" />
             <div className="langkah">{langkah.map((l) => <div key={l.judul}><h2>{l.judul}</h2><p>{l.isi}</p></div>)}</div>
           </div>
         </section>
 
-        <section className="perjalanan" id="perjalanan" style={{ height: "560vh" }}>
+        <section className="perjalanan" id="perjalanan" style={tinggi(560)}>
           <div className="lekat">
             <Spiral />
             <h2>Satu garis, belum putus</h2>
             <div className="jalur" style={{ width: LEBAR_JALUR, height: TINGGI_JALUR }}>
               <svg viewBox={`0 0 ${LEBAR_JALUR} ${TINGGI_JALUR}`} aria-hidden="true">
-                <path className="goresan" d={garisPerjalanan} /><path className="goresan tipis" d={garisPerjalanan} transform="translate(2.500 -2)" />
+                <path className="goresan" pathLength="1000" d={garisPerjalanan} /><path className="goresan tipis" pathLength="1000" d={garisPerjalanan} transform="translate(2.500 -2)" />
                 <g className="pulpen">
                   <g transform="rotate(34)" stroke="#23294a" strokeWidth="4" strokeLinejoin="round">
                     <path d="M0 0L-7 -22H7z" fill="#e8e3d2" /><path d="M-12 -22H12V-150H-12z" fill="#fff" /><path d="M-12 -92H12V-168Q0 -178 -12 -168z" fill="#2f55c8" /><path d="M12 -160H22V-104" fill="none" />
@@ -92,7 +100,7 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="keahlian" id="keahlian" style={{ height: `${keahlian.length * 125}vh` }}>
+        <section className="keahlian" id="keahlian" style={tinggi(keahlian.length * 125)}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga bisa-tarik" data-adegan="remah" aria-hidden="true" />
@@ -102,12 +110,13 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="proyek" id="proyek" style={{ height: `${(proyek.length + 1) * 115}vh` }}>
+        <section className="proyek" id="proyek" style={tinggi((proyek.length + 1) * 115)}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga" data-adegan="proyek" aria-hidden="true" />
+            <button type="button" className="setip-3d" data-setip aria-label="Sapa Setip" />
             <div className="kartu-kartu">
-              <article className="kartu di-kanan"><h2>Proyek</h2><p>Ikuti Setip. Di tiap perhentian ada yang ia bangun.</p></article>
+              <article className="kartu di-kanan"><h2>Proyek</h2><p>Ikuti Setip. Di tiap perhentian ada yang ia bangun. Pencet Berikutnya, nanti dia lari duluan.</p></article>
               {proyek.map((p, i) => (
                 <article className={`kartu ${i % 2 ? "di-kanan" : "di-kiri"}`} key={p.nama}>
                   <p className={p.contoh ? "keterangan contoh" : "keterangan"}>{p.keterangan}</p>
@@ -120,7 +129,7 @@ export default function Halaman() {
               ))}
             </div>
             <p className="balon balon-3d" aria-hidden="true" />
-            <div className="tombol"><button type="button" data-geser="-1">Sebelumnya</button><button type="button" data-geser="1">Berikutnya</button></div>
+            <div className="tombol"><button type="button" data-geser="-1">Sebelumnya</button><span className="nomor" /><button type="button" data-geser="1">Berikutnya</button></div>
           </div>
         </section>
 
@@ -133,6 +142,7 @@ export default function Halaman() {
             </div>
             <div className="nama-cat">
               <canvas role="img" aria-label={`Tulisan ${profil.panggilan} yang bisa diwarnai dengan kursor`} />
+              <p className="ajakan-warna">Usap hurufnya biar berwarna.</p>
               <button type="button" className="teks" data-hapus-warna>Hapus warnanya</button>
             </div>
             <footer className="kaki">
@@ -151,7 +161,26 @@ export default function Halaman() {
 
       <div className="sapuan" aria-hidden="true"><Setip /></div>
       <p className="kabar" role="status" hidden>Internetmu terputus. <a href="/bermain.html">Main dulu sama Setip</a></p>
-      <div className="teman" aria-hidden="true"><p className="balon" /><Setip /></div>
+      <div className="teman"><p className="balon" aria-hidden="true" /><SetipTombol /></div>
+      <p className="sr" role="status" data-suara />
+
+      <dialog className="lembar-dialog daftar" aria-label="Daftar isi">
+        <p className="judul-dialog">Daftar isi</p>
+        <ol>{bagian.map(([id, n]) => <li key={id}><a href={`#${id}`} data-lompat>{n}</a></li>)}</ol>
+        <button type="button" className="tombol-dialog" data-tutup>Tutup</button>
+      </dialog>
+      {profil.cv && (
+        <dialog className="lembar-dialog dialog-cv" aria-labelledby="judul-cv">
+          <div className="pembawa" aria-hidden="true"><Setip /></div>
+          <h2 id="judul-cv">Mau unduh CV saya?</h2>
+          <p>PDF satu halaman. Isinya pendidikan, pengalaman, proyek, dan keahlian saya.</p>
+          <div className="pilihan">
+            <a className="tombol-dialog utama" href={profil.cv} download data-unduh>Unduh CV</a>
+            <a className="tombol-dialog" href={profil.cv} target="_blank" rel="noopener">Lihat dulu</a>
+            <button type="button" className="teks" data-tutup>Nanti saja</button>
+          </div>
+        </dialog>
+      )}
     </div>
   );
 }

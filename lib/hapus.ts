@@ -6,7 +6,7 @@ export function buatHapusan(c: HTMLCanvasElement): Hapusan {
   let w = 0, h = 0, lama: [number, number] | null = null;
   const rnd = (() => { let s = 11; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
   const ulang = () => {
-    const d = Math.min(2, window.devicePixelRatio || 1);
+    const d = Math.min(1.5, window.devicePixelRatio || 1);
     w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d;
     x.setTransform(d, 0, 0, d, 0, 0); x.lineCap = x.lineJoin = "round"; x.globalCompositeOperation = "source-over"; lama = null;
     {

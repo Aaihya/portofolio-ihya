@@ -14,7 +14,7 @@ export function buatCat(c: HTMLCanvasElement, font: string) {
     x.save(); x.translate(px + 80, 180); x.rotate(([-3, 2, -2, 3][i % 4] * Math.PI) / 180); x.translate(-px - 80, -180); x.translate(px, py); f(h); x.restore();
   });
   const ukur = () => {
-    const d = Math.min(2, window.devicePixelRatio || 1);
+    const d = Math.min(1.5, window.devicePixelRatio || 1);
     if (!c.clientWidth) return;
     skala = c.clientWidth / LEBAR_NAMA;
     c.width = c.clientWidth * d; c.height = c.clientHeight * d;

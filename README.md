@@ -26,6 +26,9 @@ Semua tulisan ada di `data/isi.ts`: profil, isi kertas, perjalanan, keahlian, pr
 - `lib/tiga/benda.ts`: bangunan, pohon, robot, warung, dan Setip 3D
 - `lib/tiga/adegan*.ts`: satu file untuk tiap bagian 3D
 - `lib/jalankan.ts`: scroll, tombol, dan animasi halaman
+- `lib/emosi.ts`: wajah dan gerak Setip untuk tiap emosi. Ucapannya ada di `data/isi.ts`, bagian `reaksi`
+- `lib/henti.ts`: perhentian Setip di jalan proyek
+- `public/CV-Muhammad-Ihya-Abdillah.pdf`: CV yang bisa diunduh. Timpa berkasnya dengan nama yang sama kalau ada versi baru
 - `lib/cat.ts`: nama di halaman terakhir yang bisa diwarnai
 - `lib/tiga/jalan.ts`: garis jalan dan petak lonjong di bagian proyek
 - `components/Setip.tsx`: Setip 2D

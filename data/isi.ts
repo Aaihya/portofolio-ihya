@@ -1,3 +1,4 @@
+import type { Reaksi } from "@/lib/emosi";
 import type { KunciTeknologi } from "@/lib/teknologi";
 
 /* ------------------------------------------------------------------
@@ -13,7 +14,8 @@ export const profil = {
   linkedin: "https://www.linkedin.com/in/ihyaabdillah",
   // Kosongkan ("") kalau belum ada. Tautannya otomatis disembunyikan.
   email: "mihyaabdillah@gmail.com",
-  cv: "", // taruh file di folder public, lalu isi misalnya "/cv.pdf"
+  github: "https://github.com/Aaihya",
+  cv: "/CV-Muhammad-Ihya-Abdillah.pdf", // berkasnya ada di folder public. Ganti isinya tanpa mengubah nama kalau CV diperbarui
 };
 
 /* Isi lembar kertas yang terbuka dari pesawat kertas.
@@ -73,6 +75,7 @@ export type Proyek = {
   teknologi: KunciTeknologi[]; // jadi bendera logo di samping bangunan
   benda?: NamaBenda;           // kosongkan supaya dipilih otomatis dari teknologi
   celetuk: string;             // ucapan Setip saat sampai
+  reaksi?: Reaksi;             // emosi dan ucapan saat Setip dipencet di proyek ini
   tautan?: { label: string; url: string }[];
   contoh?: boolean;            // true = isi sementara
 };
@@ -84,18 +87,21 @@ const semuaProyek: Proyek[] = [
     nama: "Lokaloka", keterangan: "Proyek kuliah, UI/UX",
     cerita: "Tempat mahasiswa menemukan makanan, minuman, dan produk UMKM di sekitar kampus. Pemilik usahanya jadi lebih mudah dikenal tanpa harus jauh-jauh promosi.",
     teknologi: ["figma"], benda: "pasar", celetuk: "Lapar nggak? Saya sih makan pensil.",
+    reaksi: ["cinta", "Sambalnya boleh dipisah?"],
     tautan: [{ label: "Coba prototipe", url: "https://www.figma.com/proto/ra2rgMyJKUdtbtuOUUpdNI/Kelompok-8-IMK" }],
   },
   {
     nama: "Rangka Hak", keterangan: "Techcomfest 2027, tim",
     cerita: "Peta hak untuk warga yang bingung mulai dari mana saat kena masalah hukum, dari kos digusur sampai upah tidak dibayar. Cukup cerita, lalu muncul langkah dan surat yang siap dicetak.",
     teknologi: ["nextjs", "ai", "tailwind"], benda: "themis", celetuk: "Matanya ditutup biar adil, bukan karena ngantuk.",
+    reaksi: ["keren", "Tenang, kamu punya hak."],
     tautan: [{ label: "Buka situs", url: "https://rangka-hak.vercel.app/" }, { label: "GitHub", url: "https://github.com/EkoMuhammadRizki/Rangka-Hak-TechCompfest-2027" }],
   },
   {
     nama: "Amankan.ai FraudGuard", keterangan: "Semifinalis Digdaya 2026, tim",
     cerita: "Menjaga transaksi bank digital dari penipuan. Tiap transaksi diperiksa saat itu juga, dan petugas bisa melihat alasan kenapa ada yang ditahan.",
     teknologi: ["nextjs", "fastapi", "kafka"], benda: "brankas", celetuk: "PIN-nya jangan ditulis pakai pensil ya.",
+    reaksi: ["kaget", "Siapa itu? Oh, kamu. Aman."],
     tautan: [{ label: "Buka situs", url: "https://fraudguard-ai-jet.vercel.app/" }, { label: "GitHub", url: "https://github.com/EkoMuhammadRizki/FraudGuard-AI" }],
   },
   {
@@ -103,22 +109,26 @@ const semuaProyek: Proyek[] = [
     cerita: "Website untuk tempat les Zoa Course, supaya orang tua dan calon murid bisa mengenal tempatnya sebelum datang.",
     peran: "Landing page dan tampilan",
     teknologi: ["laravel", "php"], celetuk: "Di kelas, saya paling sering dipinjam.",
+    reaksi: ["mikir", "Tujuh kali delapan itu... sebentar."],
   },
   {
     nama: "EchoFactory", keterangan: "COMPFEST 18, tim",
     cerita: "Mendeteksi mesin pabrik yang mulai bermasalah dari suaranya, sebelum telanjur rusak. Riwayat kesehatan tiap mesin dicatat di blockchain supaya tidak bisa diubah diam-diam.",
     teknologi: ["nextjs", "python", "ai"], benda: "pabrik", celetuk: "Ssst, robotnya lagi dengerin mesin.",
+    reaksi: ["ngantuk", "Suara mesinnya bikin ngantuk."],
     tautan: [{ label: "Coba demo", url: "https://huggingface.co/spaces/bvmhd/compfest" }, { label: "GitHub", url: "https://github.com/Aaihya/EchoFactory-COMPFEST" }],
   },
   {
     nama: "Chatbot Legal", keterangan: "Proyek akhir Dicoding",
     cerita: "Membantu tim legal mencari jawaban dari tumpukan dokumen hukum. Jawabannya diambil dari dokumen, jadi bisa ditelusuri lagi sumbernya.",
     teknologi: ["ai"], benda: "arsip", celetuk: "Pasal sebanyak ini, untung ada yang bacain.",
+    reaksi: ["pusing", "Baru satu pasal, saya sudah pusing."],
   },
   {
     nama: "TransparanDesa", keterangan: "GEMASTIK, tim",
     cerita: "Supaya warga tahu ke mana Dana Desa dipakai. Dokumen anggaran yang tebal diubah jadi grafik yang mudah dibaca, dan warga bisa melapor kalau ada yang tidak sesuai.",
     teknologi: ["nextjs", "python", "ai"], benda: "desa", celetuk: "Yang ini nggak boleh ada yang dihapus.",
+    reaksi: ["senang", "Kalau terbuka begini, semua senang!"],
     tautan: [{ label: "Buka situs", url: "https://transparan-desa.vercel.app/" }, { label: "GitHub", url: "https://github.com/EkoMuhammadRizki/TransparanDesa" }],
   },
   {
@@ -126,6 +136,7 @@ const semuaProyek: Proyek[] = [
     cerita: "Tempat karyawan mencatat laporan harian dan masalah di lapangan. Semuanya terkumpul di satu sistem, jadi lebih mudah dipantau dan ditindaklanjuti.",
     peran: "UI/UX dan web developer",
     teknologi: ["figma"], benda: "laporan", celetuk: "Laporan hari ini sudah diisi belum?",
+    reaksi: ["malu", "Laporan saya kemarin belum diisi."],
   },
   {
     nama: "Proyek Docker", keterangan: "Contoh, ganti isinya",
@@ -136,6 +147,7 @@ const semuaProyek: Proyek[] = [
     nama: "Situs ini", keterangan: "Portofolio",
     cerita: "Buku catatan dua dan tiga dimensi. Semua bendanya dibuat dari kode, tanpa file model.",
     teknologi: ["nextjs", "threejs", "gsap"], celetuk: "Lho, ini kan rumah saya.",
+    reaksi: ["geli", "Hihi, kamu lagi di dalam rumah saya."],
   },
 ];
 export const proyek = semuaProyek.filter((p) => tampilkanContoh || !p.contoh);
@@ -149,3 +161,19 @@ export const celetuk = {
   keahlian: "Remah saya jangan dibuang, bisa jadi kata.",
   kontak: "Warnai saja. Kali ini nggak saya hapus.",
 };
+
+/* Emosi Setip saat dipencet, berurutan di tiap bagian. Pilihan emosinya ada di lib/emosi.ts. */
+export const reaksi: Record<string, Reaksi[]> = {
+  sampul: [["senang", "Hai! Saya Setip. Kerjaan saya menghapus."], ["geli", "Hihihi, geli! Jangan di situ."], ["kaget", "Eh, kirain saya cuma gambar?"], ["keren", "Boleh kok, foto saya sepuasnya."]],
+  tentang: [["malu", "Jangan bandingin saya sama fotonya, dong."], ["cinta", "Kacamatanya bagus, ya?"], ["mikir", "CV-nya ada di kertas itu. Boleh dibawa pulang."]],
+  proses: [["pusing", "Garisnya banyak banget. Mana yang benar?"], ["keren", "Yang salah-salah, itu bagian saya."], ["senang", "Nah, kelihatan bentuknya!"], ["ngantuk", "Hoaam. Warungnya sudah buka belum?"]],
+  perjalanan: [["ngambek", "Si Pulpen sombong. Tintanya permanen."], ["sedih", "Dari tadi saya nggak kebagian kerja."], ["cinta", "Tapi ceritanya bagus. Biar saja, jangan dihapus."]],
+  keahlian: [["sedih", "Itu tadinya badan saya, lho."], ["kaget", "Pelan-pelan muternya!"], ["keren", "Jadi remah pun saya berguna."]],
+  proyek: [["senang", "Ikut saya, ya. Jangan ketinggalan."], ["geli", "Hihihi, nanti saya jatuh dari jalan."], ["keren", "Capek lari, tapi tetap gaya."]],
+  kontak: [["cinta", "Kirim email, ya. Saya tungguin."], ["sedih", "Yah, sudah halaman terakhir."], ["geli", "Warnanya kena muka saya, tuh!"]],
+  terus: [["pusing", "Sudah, sudah. Saya pusing."], ["ngambek", "Saya ini penghapus, bukan tombol."]], // kalau dipencet berkali-kali
+  bangun: [["kaget", "Hah! Saya nggak tidur, kok."]],
+  unduh: [["senang", "Asyik! Semoga cocok, ya."]],
+  batal: [["mikir", "Oke, saya simpan dulu."]],
+};
+export const petunjukSetip = { lanjut: "Usap ke atas, ceritanya masih lanjut.", tunggu: "Sebentar, saya gambar dulu." };

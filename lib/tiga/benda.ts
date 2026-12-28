@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { NamaBenda } from "@/data/isi";
+import { wajahKanvas, type Emosi, type Gaya } from "@/lib/emosi";
 import { teknologi, type KunciTeknologi } from "@/lib/teknologi";
 import { Sketsa, TINTA, acak, bola, gumpal, kerucut, kotak, prisma, tabung, type HasilSketsa } from "./sketsa";
 
@@ -221,9 +222,19 @@ export function buatSetip() {
   b.tambah(new RoundedBoxGeometry(1, 1.75, 0.62, 3, 0.16), "#f7a3b5", { p: [0, 1.42, 0], tepi: 90 });
   b.tambah(new RoundedBoxGeometry(1.1, 0.88, 0.72, 2, 0.05), W.tua, { p: [0, 0.94, 0], tepi: 60 });
   b.tambah(kotak(1.12, 0.17, 0.74), W.putih, { p: [0, 1.08, 0], tepi: 60 });
-  [-0.21, 0.21].forEach((x) => { b.tambah(bola(0.18, 12), W.putih, { p: [x, 1.82, 0.3], s: [1, 1.15, 0.45], tepi: 100 }); b.tambah(bola(0.085, 10), TINTA, { p: [x + 0.03, 1.8, 0.38], s: [1, 1.15, 0.4], tepi: 100 }); });
-  b.tambah(new THREE.TorusGeometry(0.11, 0.022, 5, 9, Math.PI), TINTA, { p: [0.02, 1.58, 0.32], r: [0, 0, Math.PI], tepi: 100 });
   const badan = b.bangun();
+  // Wajahnya satu bidang gambar, jadi bisa berganti emosi. Skalanya sama dengan Setip 2D: lebar badan 71 satuan.
+  const kanvas = document.createElement("canvas"), xw = kanvas.getContext("2d")!; kanvas.width = 320; kanvas.height = 260;
+  const tekstur = new THREE.CanvasTexture(kanvas); tekstur.anisotropy = 4;
+  const muka = new THREE.Mesh(new THREE.PlaneGeometry(160 / 71, 130 / 71), new THREE.MeshBasicMaterial({ map: tekstur, transparent: true, depthWrite: false, fog: false }));
+  muka.position.set((65 - 65.5) / 71, 1.8 + (56 - 45) / 71, 0.325); badan.add(muka);
+  let wajahKini = "";
+  const pasangWajah = (n: Emosi | "biasa", kedip = false) => {
+    const k = n + kedip; if (k === wajahKini) return; wajahKini = k;
+    xw.setTransform(1, 0, 0, 1, 0, 0); xw.clearRect(0, 0, 320, 260); xw.setTransform(2, 0, 0, 2, 30, 40); // sudut kiri atas = (-15, -20)
+    wajahKanvas(xw, n, kedip); tekstur.needsUpdate = true;
+  };
+  pasangWajah("biasa");
   const anggota = (kaki: boolean, x: number) => {
     const s = new Sketsa();
     s.tambah(tabung(0.055, 0.055, 0.46, 6), TINTA, { p: [0, -0.22, 0], tepi: 100 });
@@ -237,12 +248,13 @@ export function buatSetip() {
   const semua = [badan, ...kaki, ...tangan];
   return {
     grup: g,
-    gerak(jalan: number, laju: number, t: number, lambai: number, denyut: number) {
-      const a = Math.sin(jalan * 3.4) * 0.75 * laju;
+    gerak(jalan: number, laju: number, t: number, lambai: number, denyut: number, emosi: Emosi | null, g: Gaya | null) {
+      const a = Math.sin(jalan * 3.4) * 0.75 * laju, kiri = g?.ta ?? 0, kanan = Math.max(lambai, g?.tb ?? 0), kibas = Math.sin(t * 9) * 0.25;
       kaki[0].rotation.x = a; kaki[1].rotation.x = -a;
-      tangan[0].rotation.set(-a, 0, -0.3); tangan[1].rotation.set(a * (1 - lambai), 0, 0.3 + lambai * (2.3 + Math.sin(t * 9) * 0.25));
+      tangan[0].rotation.set(-a * (1 - kiri), 0, -0.3 - kiri * (2.3 + kibas)); tangan[1].rotation.set(a * (1 - kanan), 0, 0.3 + kanan * (2.3 + kibas));
       badan.position.y = Math.abs(Math.cos(jalan * 3.4)) * 0.09 * laju + Math.sin(t * 2) * 0.012;
-      badan.rotation.z = Math.sin(jalan * 3.4) * 0.05 * laju;
+      badan.rotation.z = Math.sin(jalan * 3.4) * 0.05 * laju; badan.rotation.x = laju * 0.1; // condong ke depan saat berlari
+      pasangWajah(emosi ?? "biasa", !emosi && t % 4.3 > 4.15);
       semua.forEach((s) => s.segar(denyut));
     },
   };

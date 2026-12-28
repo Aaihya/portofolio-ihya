@@ -9,9 +9,9 @@ import { KERTAS, TINTA, campur, jepit, mulus } from "./sketsa";
 const P = 2.1, T = 2.97, SAYAP = 0.26;
 
 function gambarLembar(font: string) {
-  const c = document.createElement("canvas"); c.width = 1050; c.height = 1485;
-  const x = c.getContext("2d")!;
-  x.fillStyle = KERTAS; x.fillRect(0, 0, c.width, c.height);
+  const c = document.createElement("canvas"), k = window.innerWidth < 700 ? 0.7 : 1; c.width = 1050 * k; c.height = 1485 * k; // di HP cukup lebih kecil
+  const x = c.getContext("2d")!; x.scale(k, k);
+  x.fillStyle = KERTAS; x.fillRect(0, 0, 1050, 1485);
   x.strokeStyle = "#c3d6ef"; x.lineWidth = 2;
   for (let y = 190; y < 1460; y += 74) { x.beginPath(); x.moveTo(0, y); x.lineTo(1050, y); x.stroke(); }
   x.strokeStyle = "#f09a9a"; x.lineWidth = 3; x.beginPath(); x.moveTo(128, 0); x.lineTo(128, 1485); x.stroke();
@@ -74,7 +74,8 @@ function potongKertas() {
   return g;
 }
 
-export function buatAdeganPesawat(font: string): Adegan {
+/** taruhTombol: posisi tombol unduh CV di layar, tepat di bawah tulisan pada kertas. */
+export function buatAdeganPesawat(font: string, taruhTombol: (x: number, y: number, putar: number, tampak: boolean) => void): Adegan {
   const scene = new THREE.Scene();
   const kamera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
   kamera.position.set(0, 0, 8);
@@ -134,11 +135,11 @@ export function buatAdeganPesawat(font: string): Adegan {
     geo.computeBoundingSphere();
   };
 
-  let sempit = false;
+  let sempit = false, tinggiLayar = 1;
   const jalur = new THREE.CatmullRomCurve3([]);
   const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), m = new THREE.Matrix4(), maju = new THREE.Vector3(), atas = new THREE.Vector3(), samping = new THREE.Vector3(), pos = new THREE.Vector3(), rumah = new THREE.Vector3();
   const ukuran = (aspek: number) => {
-    sempit = aspek < 0.9;
+    sempit = aspek <= 1; tinggiLayar = window.innerWidth / aspek;
     kamera.position.z = sempit ? 7.6 : 6.4;
     const lebar = Math.tan((16 * Math.PI) / 180) * kamera.position.z * aspek;
     rumah.set(sempit ? 0 : lebar * 0.36, sempit ? -0.42 : 0, 0);
@@ -171,6 +172,14 @@ export function buatAdeganPesawat(font: string): Adegan {
       }
       bayang.position.set(pos.x + 0.22, pos.y - 0.24, -1.3); bayang.rotation.z = -0.045;
       bayang.scale.set(campur(1, P * 1.35, buka), campur(1.3, T * 1.25, buka), 1); bayang.material.uniforms.uA.value = (0.35 + 0.65 * buka) * (1 - masuk);
+      // Titik kiri dan kanan baris kosong di bawah tulisan, dari ukuran kertas 1050 x 1485.
+      const tampak = asli > 0.55 && asli < 0.75;
+      if (tampak) {
+        kertas.updateMatrixWorld(); kamera.updateMatrixWorld();
+        const kelayar = (px: number, py: number) => { maju.set((px / 1050 - 0.5) * P, (0.5 - py / 1485) * T, 0).applyMatrix4(kertas.matrixWorld).project(kamera); return [(maju.x * 0.5 + 0.5) * window.innerWidth, (0.5 - maju.y * 0.5) * tinggiLayar]; };
+        const [x0, y0] = kelayar(166, 1034), [x1, y1] = kelayar(800, 1034);
+        taruhTombol(x0, y0, Math.atan2(y1 - y0, x1 - x0), true);
+      } else taruhTombol(0, 0, 0, false);
     },
   };
 }
