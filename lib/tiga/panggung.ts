@@ -5,7 +5,8 @@ export type Adegan = {
   scene: THREE.Scene;
   kamera: THREE.PerspectiveCamera;
   /** p: posisi scroll 0..1 di bagian itu. t: detik. denyut: hitungan animasi gambar tangan. */
-  gambar: (p: number, t: number, dt: number, denyut: number) => void;
+  /** keluar: transisi ke bagian berikutnya, 0..1. masuk: transisi dari bagian sebelumnya, 0..1. */
+  gambar: (p: number, t: number, dt: number, denyut: number, keluar: number, masuk: number) => void;
   ukuran?: (aspek: number) => void;
 };
 

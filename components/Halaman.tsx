@@ -4,33 +4,30 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { keahlian, langkah, lembar, perjalanan, profil, proyek } from "@/data/isi";
 import { teknologi } from "@/lib/teknologi";
+import { babak, gayaBabak } from "@/lib/babak";
 import { garisPerjalanan, LEBAR_JALUR, TINGGI_JALUR } from "@/lib/garis";
 import { jalankan } from "@/lib/jalankan";
 import Potret from "./Potret";
 import Setip from "./Setip";
 
-const bagian = [
-  ["sampul", "Halaman depan"], ["tentang", "Tentang saya"], ["proses", "Cara kerja saya"], ["perjalanan", "Perjalanan saya"],
-  ["keahlian", "Keahlian saya"], ["proyek", "Proyek saya"], ["kontak", "Kontak saya"],
-];
+const bagian = babak.map((b) => [b.id, b.nama] as const);
 const kontak = [
-  profil.email && { label: profil.email, url: `mailto:${profil.email}` },
   { label: "LinkedIn", url: profil.linkedin },
   profil.github && { label: "GitHub", url: profil.github },
   profil.cv && { label: "Unduh CV", url: profil.cv },
 ].filter(Boolean) as { label: string; url: string }[];
 
 const Spiral = () => <div className="spiral" aria-hidden="true" />;
-const NamaBesar = ({ id, warna = false }: { id: string; warna?: boolean }) => (
+const NamaBesar = () => (
   <svg className="nama-besar" viewBox="0 0 900 330" aria-hidden="true">
     <defs>
-      <pattern id={id} width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <pattern id="arsir-nama" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
         <rect width="13" height="13" fill="#fff" /><path d="M3 -1Q5 6 3 14M9.500 -1Q8 6 10 14" stroke="#2f55c8" strokeWidth="4.200" fill="none" />
       </pattern>
     </defs>
     {[...profil.panggilan].map((h, i) => {
-      const x = [16, 170, 400, 600][i] ?? 16 + i * 190, w = ["#f7a3b5", "#ffd04a", "#5cbf7a", "#5b9bea"][i % 4];
-      return <text key={i} x={x} y={i === 2 ? 232 : 246} fontSize="290" fontWeight="800" fill={warna ? w : `url(#${id})`} stroke="#23294a" strokeWidth="7" strokeLinejoin="round" paintOrder="stroke" transform={`rotate(${[-3, 2, -2, 3][i % 4]} ${x + 80} 180)`}>{h}</text>;
+      const x = [16, 170, 400, 600][i] ?? 16 + i * 190;
+      return <text key={i} x={x} y={i === 2 ? 232 : 246} fontSize="290" fontWeight="800" fill="url(#arsir-nama)" stroke="#23294a" strokeWidth="7" strokeLinejoin="round" paintOrder="stroke" transform={`rotate(${[-3, 2, -2, 3][i % 4]} ${x + 80} 180)`}>{h}</text>;
     })}
   </svg>
 );
@@ -49,17 +46,22 @@ export default function Halaman() {
       </nav>
 
       <main>
-        <section className="sampul" id="sampul">
-          <div className="sampul-isi">
-            <h1><span className="sr">{profil.nama}</span><NamaBesar id="arsir-a" /></h1>
-            <p className="nama-lengkap" aria-hidden="true">{profil.nama}</p>
-            <p className="peran">{profil.peran}</p>
-            <p className="kalimat">{profil.kalimat}</p>
+        <section className="babak sampul" id="sampul" style={gayaBabak("sampul")}>
+          <div className="lekat">
+            <div className="halaman-sampul">
+              <div className="sampul-isi">
+                <h1><span className="sr">{profil.nama}</span><NamaBesar /></h1>
+                <p className="nama-lengkap" aria-hidden="true">{profil.nama}</p>
+                <p className="peran">{profil.peran}</p>
+                <p className="kalimat">{profil.kalimat}</p>
+              </div>
+              <i className="lipatan" aria-hidden="true" />
+              <div className="setip-besar"><p className="balon" /><Setip /></div>
+            </div>
           </div>
-          <div className="setip-besar"><p className="balon" /><Setip /></div>
         </section>
 
-        <section className="tentang" id="tentang" style={{ height: "560vh" }}>
+        <section className="babak tentang" id="tentang" style={gayaBabak("tentang")}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga" data-adegan="pesawat" aria-hidden="true" />
@@ -68,14 +70,14 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="proses" id="proses" style={{ height: "540vh" }}>
+        <section className="babak proses" id="proses" style={gayaBabak("proses")}>
           <div className="lekat">
             <canvas className="tiga" data-adegan="warung" aria-hidden="true" />
             <div className="langkah">{langkah.map((l) => <div key={l.judul}><h2>{l.judul}</h2><p>{l.isi}</p></div>)}</div>
           </div>
         </section>
 
-        <section className="perjalanan" id="perjalanan" style={{ height: "560vh" }}>
+        <section className="babak perjalanan" id="perjalanan" style={gayaBabak("perjalanan")}>
           <div className="lekat">
             <Spiral />
             <h2>Satu garis, belum putus</h2>
@@ -94,7 +96,7 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="keahlian" id="keahlian" style={{ height: `${keahlian.length * 125}vh` }}>
+        <section className="babak keahlian" id="keahlian" style={gayaBabak("keahlian")}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga bisa-tarik" data-adegan="remah" aria-hidden="true" />
@@ -104,12 +106,12 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="proyek" id="proyek" style={{ height: `${(proyek.length + 1) * 115}vh` }}>
+        <section className="babak proyek" id="proyek" style={gayaBabak("proyek")}>
           <div className="lekat">
             <Spiral />
             <canvas className="tiga" data-adegan="proyek" aria-hidden="true" />
             <div className="kartu-kartu">
-              <article className="kartu di-kanan"><h2>Proyek</h2><p>Ikuti Setip. Garis yang ia lewati jadi bersih, dan di tiap perhentian ada yang ia bangun.</p></article>
+              <article className="kartu di-kanan"><h2>Proyek</h2><p>Ikuti Setip. Jalan yang ia lewati jadi berwarna, dan di tiap perhentian ada yang ia bangun.</p></article>
               {proyek.map((p, i) => (
                 <article className={`kartu ${i % 2 ? "di-kanan" : "di-kiri"}`} key={p.nama}>
                   <p className={p.contoh ? "keterangan contoh" : "keterangan"}>{p.keterangan}</p>
@@ -126,21 +128,28 @@ export default function Halaman() {
           </div>
         </section>
 
-        <section className="kontak" id="kontak">
-          <Spiral />
-          <div className="kontak-isi">
-            <h2>Punya coretan yang mau dijadikan sesuatu?</h2>
-            <p className="tautan">{kontak.map((k) => <a key={k.url} href={k.url} {...(k.url.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{k.label}</a>)}</p>
-            {profil.email && <button type="button" className="salin" data-salin={profil.email}>Salin alamat email</button>}
+        <section className="babak kontak" id="kontak" style={gayaBabak("kontak")}>
+          <div className="lekat">
+            <Spiral />
+            <div className="sapa">
+              <h2>Punya coretan yang mau dijadikan sesuatu?</h2>
+              {profil.email && <p className="surel"><a href={`mailto:${profil.email}`}>{profil.email}</a><button type="button" className="teks" data-salin={profil.email}>salin</button></p>}
+            </div>
+            <div className="nama-cat">
+              <canvas role="img" aria-label={`Tulisan ${profil.panggilan} yang bisa diwarnai dengan kursor`} />
+              <button type="button" className="teks" data-hapus-warna>Hapus warnanya</button>
+            </div>
+            <footer className="kaki">
+              <nav aria-label="Tautan dan pintasan">
+                <ul>
+                  {kontak.map((k) => <li key={k.url}><a href={k.url} target="_blank" rel="noopener noreferrer">{k.label}</a></li>)}
+                  {bagian.slice(0, -1).map(([id, n]) => <li key={id}><a href={`#${id}`} data-lompat>{n.replace(" saya", "")}</a></li>)}
+                  <li><a href="/bermain.html">Main sama Setip</a></li>
+                </ul>
+              </nav>
+              <p>{profil.nama}, {profil.kota}</p>
+            </footer>
           </div>
-          <div className="arang"><NamaBesar id="arsir-b" warna /><canvas data-hapus="kontak" aria-hidden="true" /><p>Gosok arangnya.</p></div>
-          <footer className="kaki">
-            <nav aria-label="Pintasan">
-              <h3>Balik ke halaman mana?</h3>
-              <ul>{bagian.slice(0, -1).map(([id, n]) => <li key={id}><a href={`#${id}`} data-lompat>{n}</a></li>)}<li><a href="/bermain.html">Main sama Setip</a></li></ul>
-            </nav>
-            <p>{profil.nama}, {profil.kota}. Ditulis pakai pulpen, dirapikan pakai penghapus.</p>
-          </footer>
         </section>
       </main>
 

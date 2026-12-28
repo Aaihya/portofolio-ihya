@@ -91,12 +91,12 @@ export function buatAdeganRemah(font: string): Adegan & { putar: (dx: number) =>
   return {
     scene, kamera, ukuran: susun,
     putar(dx) { laju += dx * 0.0011; },
-    gambar(p, t, dt) {
+    gambar(p, t, dt, _denyut, keluar) {
       if (!titik.length) return;
       const g = jepit(p * M - 0.5, 0, M - 1), i = Math.min(M - 2, Math.floor(g)), f = g - i;
       if (i !== ini) { ini = i; (dari.array as Float32Array).set(titik[i]); (ke.array as Float32Array).set(titik[i + 1]); dari.needsUpdate = ke.needsUpdate = true; }
       const pindah = mulus(0.28, 0.72, f), kacau = Math.sin(pindah * Math.PI), masuk = 1 - mulus(0, 0.35 / M, p);
-      bahan.uniforms.uM.value = pindah; bahan.uniforms.uUkuran.value = besar[i] + (besar[i + 1] - besar[i]) * pindah; bahan.uniforms.uAcak.value = Math.max(kacau, masuk); bahan.uniforms.uT.value = t;
+      bahan.uniforms.uM.value = pindah; bahan.uniforms.uUkuran.value = besar[i] + (besar[i + 1] - besar[i]) * pindah; bahan.uniforms.uAcak.value = Math.max(kacau, masuk, mulus(0, 0.6, keluar) * 1.5); bahan.uniforms.uT.value = t;
       tarik += laju; laju *= Math.exp(-dt * 7); tarik *= Math.exp(-dt * 1.5); // kembali ke sudut yang terbaca
       poros.rotation.y = kacau * 1.1 * (i % 2 ? -1 : 1) + masuk * 1.3 + tarik + Math.sin(t * 0.6) * 0.02;
       poros.rotation.x = kacau * 0.25;

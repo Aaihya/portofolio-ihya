@@ -149,4 +149,6 @@ export const celetuk = {
   langkah: ["Berantakan. Saya suka.", "Bagian saya nih!", "Mulai rapi, kan?", "Cakep. Saya istirahat dulu."],
   perjalanan: "Itu si Pulpen. Tulisannya nggak bisa saya hapus.",
   keahlian: "Remah saya jangan dibuang, bisa jadi kata.",
+  menghapus: "Permisi, halaman ini saya bersihkan.",
+  kontak: "Warnai saja. Kali ini nggak saya hapus.",
 };
