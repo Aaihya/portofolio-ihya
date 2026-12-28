@@ -1,0 +1,93 @@
+import * as THREE from "three";
+import { keahlian } from "@/data/isi";
+import type { Adegan } from "./panggung";
+import { TINTA, jepit, mulus } from "./sketsa";
+
+/* Remah penghapus melayang tidak beraturan. Dari satu sudut pandang,
+   remah itu membentuk kata. Bisa juga diputar dengan ditarik. */
+
+const N = 9000, JARAK = 12;
+
+export function buatAdeganRemah(font: string): Adegan & { putar: (dx: number) => void } {
+  const scene = new THREE.Scene();
+  const kamera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+  kamera.position.z = JARAK;
+  const M = keahlian.length;
+  const geo = new THREE.InstancedBufferGeometry();
+  const dasar = new THREE.CapsuleGeometry(0.017, 0.055, 1, 4);
+  geo.index = dasar.index; geo.setAttribute("position", dasar.attributes.position); geo.setAttribute("normal", dasar.attributes.normal);
+  geo.instanceCount = N;
+  const acakan = new Float32Array(N * 4).map(() => Math.random());
+  geo.setAttribute("aAcak", new THREE.InstancedBufferAttribute(acakan, 4));
+  const dari = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4), ke = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4);
+  geo.setAttribute("aDari", dari); geo.setAttribute("aKe", ke);
+  const bahan = new THREE.ShaderMaterial({
+    uniforms: { uM: { value: 0 }, uAcak: { value: 0 }, uT: { value: 0 }, uUkuran: { value: 1 }, uTinta: { value: new THREE.Color("#2f55c8") }, uPink: { value: new THREE.Color("#ee7f98") }, uGelap: { value: new THREE.Color(TINTA) } },
+    vertexShader: /* glsl */ `
+      attribute vec4 aAcak, aDari, aKe; uniform float uM, uAcak, uT, uUkuran; varying float vJ; varying float vL; varying float vR;
+      mat3 rot(vec3 a){ vec3 s=sin(a), c=cos(a); return mat3(c.y*c.z,c.y*s.z,-s.y, s.x*s.y*c.z-c.x*s.z,s.x*s.y*s.z+c.x*c.z,s.x*c.y, c.x*s.y*c.z+s.x*s.z,c.x*s.y*s.z-s.x*c.z,c.x*c.y); }
+      void main(){
+        float m = smoothstep(aAcak.w*.35, .65+aAcak.w*.35, uM);
+        vec4 t = mix(aDari, aKe, m); vJ = mix(aDari.w, aKe.w, step(.5,m)); vR = aAcak.y;
+        // Kedalaman acak. Posisi disesuaikan supaya dari depan tetap pas di hurufnya.
+        float z = (aAcak.x-.5)*6.5; vec3 p = vec3(t.xy*(${JARAK.toFixed(1)}-z)/${JARAK.toFixed(1)}, z);
+        vec3 liar = (aAcak.yzx-.5)*vec3(9.,5.5,5.);
+        p += (liar*.55 + .35*sin(uT*.8+aAcak.wxy*6.28)) * uAcak;
+        p.y += sin(uT*.9+aAcak.z*6.28)*.012;
+        mat3 r = rot(aAcak.xyz*6.28 + uAcak*3. + m*4.);
+        vec3 v = r*position*uUkuran; vL = (r*normal).y*.5+.5;
+        gl_Position = projectionMatrix*modelViewMatrix*vec4(p+v,1.);
+      }`,
+    fragmentShader: `uniform vec3 uTinta,uPink,uGelap; varying float vJ,vL,vR; void main(){ vec3 c = vJ<.5 ? uPink : (vJ<1.5 ? uTinta : uGelap); gl_FragColor=vec4(c*(.74+.34*vL)*(.93+.1*vR),1.); }`,
+  });
+  const remah = new THREE.Mesh(geo, bahan); remah.frustumCulled = false;
+  const poros = new THREE.Group(); poros.add(remah); scene.add(poros);
+
+  let titik: Float32Array[] = [];
+  const susun = (aspek: number) => {
+    const sempit = aspek < 0.9, tinggi = 2 * Math.tan((17 * Math.PI) / 180) * JARAK, lebar = tinggi * aspek;
+    bahan.uniforms.uUkuran.value = sempit ? 0.5 : 1;
+    const CW = 1000, CH = Math.round(CW / Math.max(0.62, aspek));
+    const c = document.createElement("canvas"); c.width = CW; c.height = CH;
+    const x = c.getContext("2d", { willReadFrequently: true })!;
+    titik = keahlian.map((k) => {
+      x.clearRect(0, 0, CW, CH); x.textAlign = "center"; x.textBaseline = "middle";
+      const baris: string[][] = [];
+      if (sempit) k.kata.forEach((w) => baris.push([w])); else for (let i = 0; i < k.kata.length; i += 2) baris.push(k.kata.slice(i, i + 2));
+      let u = sempit ? 170 : 128;
+      const jeda = "   ";
+      x.font = `800 ${u}px ${font}`;
+      const maks = Math.max(...baris.map((b) => x.measureText(b.join(jeda)).width));
+      u *= Math.min(1, (CW * 0.84) / maks); x.font = `800 ${u}px ${font}`;
+      const y0 = CH * (sempit ? 0.4 : 0.47) - ((baris.length - 1) * u * 1.15) / 2;
+      baris.forEach((b, i) => { x.fillStyle = i % 2 ? "#00f" : "#f00"; x.fillText(b.join(jeda), CW / 2, y0 + i * u * 1.15); });
+      const d = x.getImageData(0, 0, CW, CH).data, isi: number[] = [];
+      for (let i = 0; i < d.length; i += 4) { // hanya bagian dalam huruf, supaya tepinya tetap terbaca
+        const e = sempit ? 6 : 4; if (d[i + 3] > 130 && d[i + 3 + e * 4] > 130 && d[i + 3 - e * 4] > 130 && d[i + 3 + e * CW * 4] > 130 && d[i + 3 - e * CW * 4] > 130) isi.push(i / 4);
+      }
+      const o = new Float32Array(N * 4);
+      for (let i = 0; i < N; i++) {
+        const j = isi[Math.floor(Math.random() * isi.length)] ?? 0;
+        o[i * 4] = ((j % CW) / CW - 0.5) * lebar; o[i * 4 + 1] = (0.5 - Math.floor(j / CW) / CH) * tinggi; o[i * 4 + 2] = 0;
+        o[i * 4 + 3] = d[j * 4 + 2] > 128 ? 1 : 0;
+      }
+      return o;
+    });
+    ini = -1;
+  };
+  let ini = -1, tarik = 0, laju = 0;
+  return {
+    scene, kamera, ukuran: susun,
+    putar(dx) { laju += dx * 0.0011; },
+    gambar(p, t, dt) {
+      if (!titik.length) return;
+      const g = jepit(p * M - 0.5, 0, M - 1), i = Math.min(M - 2, Math.floor(g)), f = g - i;
+      if (i !== ini) { ini = i; (dari.array as Float32Array).set(titik[i]); (ke.array as Float32Array).set(titik[i + 1]); dari.needsUpdate = ke.needsUpdate = true; }
+      const pindah = mulus(0.28, 0.72, f), kacau = Math.sin(pindah * Math.PI), masuk = 1 - mulus(0.0, 0.09, p);
+      bahan.uniforms.uM.value = pindah; bahan.uniforms.uAcak.value = Math.max(kacau, masuk); bahan.uniforms.uT.value = t;
+      tarik += laju; laju *= Math.exp(-dt * 7); tarik *= Math.exp(-dt * 1.5); // kembali ke sudut yang terbaca
+      poros.rotation.y = kacau * 1.1 * (i % 2 ? -1 : 1) + masuk * 1.3 + tarik + Math.sin(t * 0.6) * 0.02;
+      poros.rotation.x = kacau * 0.25;
+    },
+  };
+}
