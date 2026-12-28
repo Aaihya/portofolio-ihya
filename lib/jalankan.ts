@@ -320,7 +320,14 @@ export function jalankan(akar: HTMLElement) {
         balon3d.style.setProperty("--ekor", `${jepit(x - bx, 24, l - 34).toFixed(1)}px`);
       }, (i) => -1 + (2 * ((kartu[i]?.offsetHeight ?? 300) + 112)) / innerHeight), // di HP, bangunan berdiri tepat di atas kartunya
     };
-    for (const s of panggung) { if (mati) return; s.adegan = buat[s.kanvas.dataset.adegan!](); await new Promise((r) => setTimeout(r, 30)); }
+    for (const s of panggung) {
+      if (mati) return;
+      const a = s.adegan = buat[s.kanvas.dataset.adegan!](), disaring: { frustumCulled: boolean }[] = [];
+      // Digambar beberapa kali selagi layar pembuka tampil, supaya kartu grafis sudah siap dan scroll pertama tidak tersendat.
+      a.scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; disaring.push(o); } });
+      for (const [x, y] of [[0.5, 0], [0.97, 0.4], [0, 0]]) { await new Promise((r) => setTimeout(r, 20)); if (mati) return; l(s.kanvas, a, () => a.gambar(x, 0, 0, 0, y, 1)); }
+      disaring.forEach((o) => { o.frustumCulled = true; });
+    }
     akar.classList.add("siap-3d");
   })();
 
