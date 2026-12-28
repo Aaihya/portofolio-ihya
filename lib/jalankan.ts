@@ -27,11 +27,12 @@ export function jalankan(akar: HTMLElement) {
 
   /* Ukuran halaman disimpan di sini, jadi browser tidak perlu menghitung tata letak di tiap frame. */
   const seksi = $$("main > section"), teman = $(".teman"), besar = $(".setip-besar");
-  const tata = { atas: [] as number[], tinggi: [] as number[], total: 1, kaki: 0, teman: { kiri: 0, atas: 0, lebar: 1, tinggi: 1 }, besar: { kiri: 0, atas: 0, lebar: 1, tinggi: 1, min: 0, maks: 0 } };
+  const tata = { atas: [] as number[], tinggi: [] as number[], total: 1, kaki: 0, hapus: 0, teman: { kiri: 0, atas: 0, lebar: 1, tinggi: 1 }, besar: { kiri: 0, atas: 0, lebar: 1, tinggi: 1, min: 0, maks: 0 } };
   const ukurTata = () => {
     tata.atas = seksi.map((s) => s.offsetTop); tata.tinggi = seksi.map((s) => s.offsetHeight);
     tata.total = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     tata.kaki = $("#kontak").offsetTop + $(".kaki").offsetTop;
+    const th = $("[data-hapus-warna]"); tata.hapus = th.offsetLeft + th.offsetWidth + 10;
     tata.teman = { kiri: teman.offsetLeft, atas: teman.offsetTop, lebar: teman.offsetWidth, tinggi: teman.offsetHeight };
     const isi = $(".sampul-isi"), b = { kiri: besar.offsetLeft, atas: besar.offsetTop, lebar: besar.offsetWidth, tinggi: besar.offsetHeight };
     // Di laptop Setip berkeliling di kanan tulisan, di HP selebar layar.
@@ -212,7 +213,7 @@ export function jalankan(akar: HTMLElement) {
   /** Daerah jalan Setip di tiap bagian, dihitung dari sudut kanan bawah. Tulisan dan tombol dihindari. */
   const daerah = (id: string, W: number): [number, number] => {
     const penuh = (media.matches ? 12 : 46) - tata.teman.kiri;
-    if (media.matches) return [id === "kontak" ? 150 - tata.teman.kiri : penuh, 0]; // di Kontak, tombol hapus di kiri jangan sampai tertutup
+    if (media.matches) return [id === "kontak" ? tata.hapus - tata.teman.kiri : penuh, 0]; // di Kontak, tombol hapus di kiri jangan sampai tertutup
     return id === "tentang" ? [penuh, -W * 0.42] : id === "proses" ? [penuh, 0] : id === "perjalanan" ? [-W * 0.22, 0] : id === "keahlian" ? [-W * 0.42, 0] : [penuh * 0.55, 0];
   };
 
