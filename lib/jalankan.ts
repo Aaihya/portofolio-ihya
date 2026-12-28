@@ -134,7 +134,7 @@ export function jalankan(akar: HTMLElement) {
       halamanDepan.style.clipPath = `polygon(${KOTAK.map(([x, y], i) => `${(x + (PESAWAT[i][0] - x) * l).toFixed(2)}% ${(y + (PESAWAT[i][1] - y) * l).toFixed(2)}%`).join(",")})`;
       halamanDepan.style.setProperty("--lipat", l.toFixed(3));
     } else { halamanDepan.style.clipPath = ""; halamanDepan.style.setProperty("--lipat", "0"); }
-    lembut("sampul", a > 0 ? { transform: `translate(${(t * 86).toFixed(2)}vw,${(-t * 46 + Math.sin(t * Math.PI) * 20).toFixed(2)}vh) rotate(${(-l * 13 - Math.sin(t * Math.PI) * -12 - t * 14).toFixed(2)}deg) scale(${(1 - l * 0.62 - t * 0.2).toFixed(3)})`, filter: l > 0.02 && innerWidth > 899 ? "drop-shadow(0 0 1.5px #23294a) drop-shadow(0 0 1.5px #23294a) drop-shadow(0 26px 14px #0b3a2a55)" : "" } : {});
+    lembut("sampul", a > 0 ? { transform: `translate(${(t * 86).toFixed(2)}vw,${(-t * 46 + Math.sin(t * Math.PI) * 20).toFixed(2)}vh) rotate(${(-l * 13 - Math.sin(t * Math.PI) * -12 - t * 14).toFixed(2)}deg) scale(${(1 - l * 0.62 - t * 0.2).toFixed(3)})`, filter: l > 0.02 && innerWidth > 899 ? "drop-shadow(0 0 1px #23294a) drop-shadow(0 16px 0 #0b3a2a44)" : "" } : {});
 
     // 2. Kertas perkenalan sudah memenuhi layar, tinggal menjadi halaman berikutnya.
     lembut("tentang", { opacity: 1 - mulus(0.05, 0.85, k.tentang) });
