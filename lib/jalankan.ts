@@ -412,7 +412,9 @@ export function jalankan(akar: HTMLElement) {
       // Digambar sekali tanpa disaring, supaya bentuknya sudah terkirim ke kartu grafis sebelum dibutuhkan.
       const disaring: { frustumCulled: boolean }[] = [];
       a.scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; disaring.push(o); } });
-      m.lukis(s.kanvas, a, () => a.gambar(0, 0, 0, 0)); disaring.forEach((o) => { o.frustumCulled = true; });
+      // Di bagian proyek, tiap perhentian didatangi satu per satu, diakhiri di awal jalan.
+      for (let i = s.id === "proyek" ? kartu.length - 1 : 0; i >= 0; i--) { m.lukis(s.kanvas, a, () => a.gambar(i / (kartu.length - 1), 0, 0, 0)); await napas(); if (mati) return; }
+      disaring.forEach((o) => { o.frustumCulled = true; });
       s.adegan = a; await napas();
     }
     ukurKartu(); akar.classList.add("siap-3d");
