@@ -109,13 +109,15 @@ a { color: var(--pulpen); }
 /* Proyek */
 .proyek .lekat { background: var(--kertas); }
 .kartu { position: absolute; right: clamp(20px, 5vw, 84px); top: 50%; width: min(33vw, 27rem); background: #fff repeating-linear-gradient(transparent 0 30px, #dbe6f6 30px 32px) 0 14px; border: 3px solid var(--tinta); border-radius: 6px 10px 7px 12px; padding: 34px 28px 26px 30px; opacity: 0; transform: translateY(-44%) rotate(3deg); transition: .35s cubic-bezier(.3,1.200,.5,1); }
+.kartu.di-kiri { right: auto; left: clamp(70px, 6vw, 110px); transform: translateY(-44%) rotate(-3deg); }
+.kartu.di-kiri.tampak { transform: translateY(-50%) rotate(-.8deg); }
 .kartu::before { content: ""; position: absolute; top: -15px; left: 50%; width: 118px; height: 29px; margin-left: -59px; background: #f7a3b5d9; transform: rotate(-3deg); }
 .kartu.tampak { opacity: 1; transform: translateY(-50%) rotate(.8deg); }
 .kartu h2, .kartu h3 { font-size: clamp(2rem, 3vw, 2.700rem); margin-bottom: 10px; }
 .keterangan { font-weight: 650; color: var(--pulpen); }
 .contoh { display: inline-block; background: var(--stabilo); color: var(--tinta); padding: 0 8px; margin-left: -8px; }
 .tek { margin-top: 14px; font-weight: 700; }
-.balon-3d { left: 45%; top: 31%; transform: translate(-50%, -100%) scale(.8); opacity: 0; transition: .25s; }
+.balon-3d { left: 0; top: 0; transform: translate(-50%, -100%) scale(.8); opacity: 0; transition: .25s; }
 .balon-3d.tampak { opacity: 1; transform: translate(-50%, -100%); }
 .balon-3d::after { right: auto; left: 44%; }
 .tombol { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 12px; }
@@ -146,9 +148,9 @@ a { color: var(--pulpen); }
   .langkah p { font-size: 1.100rem; margin-top: 8px; }
   .jalur li { width: 270px; } .jalur { bottom: 9vh; }
   .kelompok > div { bottom: 13vh; } .petunjuk { bottom: 5vh; left: 22px; transform: none; }
-  .kartu { top: auto; bottom: 88px; right: 16px; left: 16px; width: auto; padding: 24px 20px 16px; font-size: 1rem; transform: translateY(16px) rotate(1deg); } .kartu.tampak { transform: none; }
+  .kartu, .kartu.di-kiri { top: auto; bottom: 88px; right: 16px; left: 16px; width: auto; padding: 24px 20px 16px; font-size: 1rem; transform: translateY(16px) rotate(1deg); } .kartu.tampak, .kartu.di-kiri.tampak { transform: none; }
   .kartu h2, .kartu h3 { font-size: 1.800rem; margin-bottom: 4px; } .tek { margin-top: 6px; }
-  .balon-3d { left: 63%; top: 25%; font-size: .9rem; max-width: 180px; }
+  .balon-3d { font-size: .9rem; max-width: 180px; }
   .tombol { bottom: 20px; width: calc(100% - 32px); } .tombol button { flex: 1; }
   .teman .balon { display: none; }
   .petunjuk { white-space: normal; max-width: calc(100% - 130px); }

@@ -105,6 +105,38 @@ const isiBenda: Record<NamaBenda, (s: Sketsa) => void> = {
     s.tambah(tabung(0.03, 0.03, 0.9, 5), W.gelap, { p: [0, 4.3, -0.9] }); s.tambah(bola(0.09, 8), W.merah, { p: [0, 4.78, -0.9], tepi: 90 });
     s.di(0.75, 0, 1.2, 0, 0.55); pohon(s); s.di(2.2, 0, 1, 0, 0.5); pohon(s, W.hijau); s.di();
   },
+  themis(s) {
+    const P = "#8fcfbc", Q = "#b5e0d2", E = W.kuning; // perunggu tua dan emas
+    s.tambah(kotak(3.5, 0.28, 2.9), W.batu, { p: [0, 0.14, 0] }); s.tambah(kotak(2.8, 0.28, 2.3), W.batu, { p: [0, 0.42, 0] });
+    s.tambah(kotak(1.75, 1, 1.5), W.putih, { p: [0, 1.06, 0] }); s.tambah(kotak(1.98, 0.16, 1.72), W.batu, { p: [0, 1.64, 0] });
+    s.tambah(kotak(1.05, 0.42, 0.05), E, { p: [0, 1.08, 0.77] });
+    s.di(0, 1.72, 0);
+    const profil = [[0.76, 0], [0.7, 0.12], [0.6, 0.7], [0.48, 1.25], [0.35, 1.62], [0.43, 1.95], [0.42, 2.18], [0.16, 2.36], [0.001, 2.38]].map(([r, y]) => new THREE.Vector2(r, y));
+    s.tambah(new THREE.LatheGeometry(profil, 18), P, { s: [1, 1, 0.82], tepi: 50 });
+    for (let i = 0; i < 9; i++) { const a = -1.25 + i * 0.31; s.batang([Math.sin(a) * 0.72, 0.05, Math.cos(a) * 0.6], [Math.sin(a) * 0.4, 1.5, Math.cos(a) * 0.33], 0.045, Q, 5); }
+    s.tambah(new THREE.TorusGeometry(0.37, 0.05, 6, 18), E, { p: [0, 1.6, 0], r: [Math.PI / 2, 0, 0], s: [1, 0.84, 1], tepi: 90 });
+    s.batang([-0.36, 2.2, 0.16], [0.3, 1.62, 0.33], 0.07, Q, 6); // selempang
+    s.batang([0, 2.3, 0], [0, 2.58, 0], 0.1, Q);
+    s.tambah(bola(0.29, 14), P, { p: [0, 2.84, -0.07], s: [1.05, 1.05, 1], tepi: 90 }); s.tambah(bola(0.16, 10), P, { p: [0, 3.06, -0.27], tepi: 90 });
+    s.tambah(bola(0.25, 14), Q, { p: [0, 2.79, 0.05], s: [0.95, 1.15, 0.95], tepi: 90 });
+    s.tambah(tabung(0.272, 0.272, 0.12, 16), W.merah, { p: [0, 2.85, 0.03], tepi: 60 }); // penutup mata
+    s.batang([0.2, 2.84, -0.2], [0.42, 2.5, -0.34], 0.035, W.merah, 5);
+    s.tambah(new THREE.TorusGeometry(0.27, 0.03, 5, 16), E, { p: [0, 3, 0], r: [Math.PI / 2 - 0.2, 0, 0], tepi: 90 });
+    // Lengan yang mengangkat timbangan.
+    s.batang([-0.38, 2.12, 0.05], [-0.92, 2.42, 0.4], 0.105, Q); s.batang([-0.92, 2.42, 0.4], [-1.3, 3.08, 0.62], 0.085, Q); s.tambah(bola(0.12, 9), Q, { p: [-1.32, 3.14, 0.63], tepi: 90 });
+    s.batang([-1.32, 3.3, 0.63], [-1.32, 2.9, 0.63], 0.035, E, 6); s.batang([-2.12, 2.92, 0.63], [-0.52, 2.92, 0.63], 0.045, E, 6); s.tambah(bola(0.08, 8), E, { p: [-1.32, 2.92, 0.63], tepi: 90 });
+    for (const x of [-2.08, -0.56]) {
+      s.batang([x, 2.9, 0.63], [x - 0.3, 2.14, 0.63], 0.016, W.gelap, 4); s.batang([x, 2.9, 0.63], [x + 0.3, 2.14, 0.63], 0.016, W.gelap, 4);
+      s.tambah(tabung(0.36, 0.2, 0.13, 14), E, { p: [x, 2.08, 0.63] });
+    }
+    // Lengan yang memegang pedang.
+    s.batang([0.38, 2.12, 0.05], [0.78, 1.66, 0.18], 0.105, Q); s.batang([0.78, 1.66, 0.18], [0.84, 1.24, 0.5], 0.085, Q); s.tambah(bola(0.12, 9), Q, { p: [0.84, 1.2, 0.54], tepi: 90 });
+    s.batang([0.84, 1.42, 0.54], [0.84, 1.06, 0.54], 0.045, W.gelap, 6); s.tambah(kotak(0.46, 0.08, 0.1), E, { p: [0.84, 1.04, 0.54] }); s.tambah(bola(0.07, 8), E, { p: [0.84, 1.46, 0.54], tepi: 90 });
+    s.tambah(prisma([[-0.07, 1], [0.07, 1], [0.06, 0.12], [0, 0], [-0.06, 0.12]], 0.04), W.putih, { p: [0.84, 0.02, 0.54] });
+    s.di(-1.15, 0.56, 0.95, 0.3); [W.biru, W.merah, E].forEach((w, i) => s.tambah(kotak(0.72 - i * 0.07, 0.15, 0.5), w, { p: [0, 0.08 + i * 0.16, 0], r: [0, i * 0.3, 0] }));
+    s.di(1.2, 0.28, 1.25, -0.4); s.tambah(tabung(0.24, 0.26, 0.1, 12), W.kayu, { p: [0, 0.05, 0] }); s.tambah(tabung(0.13, 0.13, 0.38, 10), W.kayu, { p: [0, 0.24, 0], r: [Math.PI / 2, 0, 0] }); s.batang([0.08, 0.24, 0], [0.75, 0.3, 0], 0.035, W.kayu, 6);
+    s.di();
+  },
   papan(s) {
     [-0.9, 0.9].forEach((x) => s.tambah(kotak(0.12, 3.2, 0.12), W.kayu, { p: [x, 1.55, -0.2], r: [0.12, 0, x * -0.12] }));
     s.tambah(kotak(3.2, 2, 0.1), W.putih, { p: [0, 2.05, 0], r: [-0.1, 0, 0] }); s.tambah(kotak(1.1, 0.7, 0.04), W.biru, { p: [-0.8, 2.4, 0.05], r: [-0.1, 0, 0] });
@@ -115,7 +147,7 @@ const isiBenda: Record<NamaBenda, (s: Sketsa) => void> = {
 export function buatBenda(n: NamaBenda): HasilSketsa {
   const s = new Sketsa();
   isiBenda[n](s);
-  return s.bangun();
+  return s.bangun({ rakit: true, bantu: true });
 }
 
 export function buatPenunjuk(): HasilSketsa {
@@ -126,7 +158,7 @@ export function buatPenunjuk(): HasilSketsa {
     s.tambah(prisma([[-0.95, -0.22], [0.8, -0.22], [1.15, 0], [0.8, 0.22], [-0.95, 0.22]], 0.12), w as string, { p: [x as number, y as number, 0.12], r: [0, r as number, 0.04 * a], s: [a, 1, 1] });
   });
   s.di(-1.5, 0, 0.3); semak(s); s.di(1.3, 0, -0.4); batu(s); s.di();
-  return s.bangun();
+  return s.bangun({ rakit: true });
 }
 
 /** Warung kecil untuk bagian "dari coretan sampai jadi". */

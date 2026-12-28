@@ -109,9 +109,9 @@ export default function Halaman() {
             <Spiral />
             <canvas className="tiga" data-adegan="proyek" aria-hidden="true" />
             <div className="kartu-kartu">
-              <article className="kartu"><h2>Proyek</h2><p>Ikuti Setip. Garis yang ia lewati jadi bersih, dan yang ia datangi jadi berwarna.</p></article>
-              {proyek.map((p) => (
-                <article className="kartu" key={p.nama}>
+              <article className="kartu di-kanan"><h2>Proyek</h2><p>Ikuti Setip. Garis yang ia lewati jadi bersih, dan di tiap perhentian ada yang ia bangun.</p></article>
+              {proyek.map((p, i) => (
+                <article className={`kartu ${i % 2 ? "di-kanan" : "di-kiri"}`} key={p.nama}>
                   <p className={p.contoh ? "keterangan contoh" : "keterangan"}>{p.keterangan}</p>
                   <h3>{p.nama}</h3>
                   <p>{p.cerita}</p>

@@ -12,7 +12,7 @@ export const profil = {
   linkedin: "https://www.linkedin.com/in/ihyaabdillah",
   // Kosongkan ("") kalau belum ada. Tautannya otomatis disembunyikan.
   email: "",
-  github: "",
+  github: "https://github.com/Aaihya",
   cv: "", // taruh file di folder public, lalu isi misalnya "/cv.pdf"
 };
 
@@ -60,7 +60,7 @@ export const keahlian = [
   { judul: "Jaringan", kata: ["MikroTik", "AWS"], isi: "Supaya yang dibangun bisa sampai ke pengguna." },
 ];
 
-export type NamaBenda = "pasar" | "kelas" | "pabrik" | "arsip" | "desa" | "pelabuhan" | "kota" | "papan";
+export type NamaBenda = "pasar" | "kelas" | "pabrik" | "arsip" | "desa" | "pelabuhan" | "kota" | "themis" | "papan";
 
 export type Proyek = {
   nama: string;
@@ -73,13 +73,18 @@ export type Proyek = {
   contoh?: boolean;            // true = isi sementara
 };
 
-export const tampilkanContoh = true; // ubah ke false sebelum situs dibagikan
+export const tampilkanContoh = false; // true = proyek bertanda contoh ikut tampil
 
 const semuaProyek: Proyek[] = [
   {
     nama: "Lokaloka", keterangan: "Proyek kuliah, UI/UX",
     cerita: "Mempertemukan mahasiswa dengan UMKM di sekitar kampus. Berangkat dari wawancara pengguna, lalu diuji lewat usability testing.",
     teknologi: ["figma"], benda: "pasar", celetuk: "Lapar nggak? Saya sih makan pensil.",
+  },
+  {
+    nama: "Rangka Hak", keterangan: "Techcomfest 2027, tim",
+    cerita: "Membantu warga yang bingung saat kena masalah hukum sehari-hari. Ceritanya diubah jadi peta langkah, lengkap dengan surat yang siap dicetak.",
+    teknologi: ["nextjs", "ai", "tailwind"], benda: "themis", celetuk: "Matanya ditutup biar adil, bukan karena ngantuk.",
   },
   {
     nama: "Zoa Course", keterangan: "Website tempat les",
@@ -98,8 +103,8 @@ const semuaProyek: Proyek[] = [
   },
   {
     nama: "TransparanDesa", keterangan: "GEMASTIK, tim",
-    cerita: "Membantu warga melihat ke mana Dana Desa dipakai. Prototipenya sudah bisa diklik.",
-    teknologi: [], benda: "desa", celetuk: "Yang ini nggak boleh ada yang dihapus.", // TODO: isi teknologi
+    cerita: "Membantu warga melihat ke mana Dana Desa dipakai. AI membaca dokumen anggaran yang tebal, lalu hasilnya tampil sebagai grafik yang mudah dipahami.",
+    teknologi: ["nextjs", "python", "ai"], benda: "desa", celetuk: "Yang ini nggak boleh ada yang dihapus.",
   },
   {
     nama: "Proyek Docker", keterangan: "Contoh, ganti isinya",

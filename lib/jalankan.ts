@@ -40,14 +40,14 @@ export function jalankan(akar: HTMLElement) {
     if (langsung) { for (let i = 0; i <= N; i++) sapu(i / N); balonBesar.textContent = celetuk.sampul; return; }
     const o = { u: 0 }; let ke = 0;
     const rumah = besar.getBoundingClientRect();
-    gsap.timeline({ delay: 0.35 }).to(o, {
-      u: 1, duration: 2.5, ease: "sine.inOut",
+    gsap.timeline({ delay: 0.15 }).to(o, {
+      u: 1, duration: 1.6, ease: "sine.inOut",
       onUpdate() {
         let q = [0, 0]; const tuju = Math.round(o.u * N);
         while (ke <= tuju) q = sapu(ke++ / N);
         if (q[0]) gsap.set(besar, { x: s.left + q[0] - rumah.left - 30, y: s.top + q[1] - rumah.top - rumah.height * 0.55, rotation: Math.sin(o.u * 60) * 9 });
       },
-    }).to(besar, { x: 0, y: 0, rotation: 0, duration: 0.8, ease: "back.out(1.3)" })
+    }).to(besar, { x: 0, y: 0, rotation: 0, duration: 0.55, ease: "back.out(1.3)" })
       .add(() => { balonBesar.textContent = celetuk.sampul; });
   };
   sampul.addEventListener("pointermove", (e) => {
@@ -142,7 +142,11 @@ export function jalankan(akar: HTMLElement) {
         for (const n of ["pointerup", "pointercancel"]) k.addEventListener(n, () => (x = null), dengar);
         return r;
       },
-      proyek: d.buatAdeganProyek,
+      proyek: () => d.buatAdeganProyek((x, y) => {
+        // Balon mengikuti kepala Setip, tetapi tidak keluar layar.
+        const l = balon3d.offsetWidth / 2 + 12;
+        balon3d.style.left = `${jepit(x, l, innerWidth - l).toFixed(1)}px`; balon3d.style.top = `${Math.max(balon3d.offsetHeight + 54, y - 14).toFixed(1)}px`;
+      }),
     };
     for (const s of panggung) { if (mati) return; s.adegan = buat[s.kanvas.dataset.adegan!](); await new Promise((r) => setTimeout(r, 30)); }
     akar.classList.add("siap-3d");

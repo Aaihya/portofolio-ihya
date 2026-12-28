@@ -15,9 +15,9 @@ Buka http://localhost:3000
 
 Semua tulisan ada di `data/isi.ts`: profil, isi kertas, perjalanan, keahlian, proyek, dan ucapan Setip.
 
-- `teknologi` pada proyek menentukan papan logo dan bangunannya. Contoh: `["docker"]` menampilkan logo Docker dan pelabuhan.
+- `teknologi` pada proyek menentukan papan logo dan bangunannya. Contoh: `["docker"]` menampilkan logo Docker dan pelabuhan. Bangunannya dirakit otomatis saat didekati, dan posisinya berselang-seling kiri dan kanan.
 - Teknologi baru ditambahkan di `lib/teknologi.ts`.
-- Sebelum situs dibagikan, ubah `tampilkanContoh` menjadi `false`.
+- `tampilkanContoh` mengatur apakah proyek bertanda `contoh` ikut tampil (sekarang `false`).
 
 ## Letak kode
 
