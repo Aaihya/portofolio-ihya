@@ -4,18 +4,22 @@ import type { Adegan } from "./panggung";
 import { TINTA, jepit, mulus } from "./sketsa";
 
 /* Remah penghapus melayang tidak beraturan. Dari satu sudut pandang,
-   remah itu membentuk kata. Bisa juga diputar dengan ditarik. */
+   remah itu membentuk kata. Bisa juga diputar dengan ditarik.
+
+   Scroll hanya menentukan kelompok mana yang dituju. Pergantiannya berjalan dengan waktu sendiri,
+   dan setelah terbentuk katanya diam dulu, jadi tetap sempat dibaca walau halaman digulir cepat. */
+const LAMA_GANTI = 1.25, LAMA_BACA = 1.9; // detik
 
 const JARAK = 12;
 
-export function buatAdeganRemah(font: string, lemah: boolean): Adegan & { putar: (dx: number) => void; siapkan: (napas: () => Promise<void>) => Promise<void> } {
-  const N = lemah ? 5000 : window.innerWidth < 700 ? 8000 : 15000;
+export function buatAdeganRemah(font: string, lemah: boolean): Adegan & { putar: (dx: number) => void; siapkan: (napas: () => Promise<void>) => Promise<void>; kelompok: () => number } {
+  const N = lemah ? 6500 : window.innerWidth < 700 ? 10000 : 15000;
   const scene = new THREE.Scene();
   const kamera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
   kamera.position.z = JARAK;
   const M = keahlian.length;
   const geo = new THREE.InstancedBufferGeometry();
-  const dasar = new THREE.CapsuleGeometry(0.017, 0.055, 1, 4);
+  const dasar = new THREE.CapsuleGeometry(0.017, 0.055, 1, N < 12000 ? 3 : 4);
   geo.index = dasar.index; geo.setAttribute("position", dasar.attributes.position); geo.setAttribute("normal", dasar.attributes.normal);
   geo.instanceCount = N;
   const acakan = new Float32Array(N * 4).map(() => Math.random());
@@ -35,7 +39,7 @@ export function buatAdeganRemah(font: string, lemah: boolean): Adegan & { putar:
         vec3 liar = (aAcak.yzx-.5)*vec3(9.,5.5,5.);
         p += (liar*.55 + .35*sin(uT*.8+aAcak.wxy*6.28)) * uAcak;
         p.y += sin(uT*.9+aAcak.z*6.28)*.012;
-        mat3 r = rot(aAcak.xyz*6.28 + uAcak*3. + m*4.);
+        mat3 r = rot(aAcak.xyz*6.28 + uAcak*3. + m*6.2832);
         vec3 v = r*position*uUkuran; vL = (r*normal).y*.5+.5;
         gl_Position = projectionMatrix*modelViewMatrix*vec4(p+v,1.);
       }`,
@@ -70,7 +74,7 @@ export function buatAdeganRemah(font: string, lemah: boolean): Adegan & { putar:
         if (u > terbaik.u * 1.02) terbaik = { u, baris };
       }
       const { u, baris } = terbaik;
-      besar[ke] = Math.min(0.95, ((u * lebar) / CW) * (sempit ? 0.95 : 0.66)) * (lemah ? 1.3 : 1);
+      besar[ke] = Math.min(0.95, ((u * lebar) / CW) * (sempit ? 0.76 : 0.66)) * (lemah ? 1.15 : 1);
       x.font = `800 ${u}px ${font}`;
       const y0 = CH * (sempit ? 0.42 : 0.43) - ((baris.length - 1) * u * 1.16) / 2;
       baris.forEach((b, i) => { x!.fillStyle = ["#f00", "#0f0", "#00f"][i % 3]; x!.fillText(b.join(jeda), CW / 2, y0 + i * u * 1.16); });
@@ -87,21 +91,34 @@ export function buatAdeganRemah(font: string, lemah: boolean): Adegan & { putar:
       titik[ke] = o;
       return o;
   };
-  let ini = -1, tarik = 0, laju = 0;
+  // kini = kelompok yang sedang terbentuk, tujuan = kelompok tujuan, m = kemajuan pergantiannya.
+  let kini = -1, tujuan = -1, m = 1, arah = 1, tahan = 0, waktuLama = -9, condong = 0, tarik = 0, laju = 0, aktif = false;
+  const pasang = (a: number, b: number) => { (dari.array as Float32Array).set(susun(a)); (ke.array as Float32Array).set(susun(b)); dari.needsUpdate = ke.needsUpdate = true; };
   return {
     scene, kamera,
-    ukuran(a) { aspek = a; titik.length = 0; ini = -1; },
+    ukuran(a) { aspek = a; titik.length = 0; kini = -1; },
     async siapkan(napas) { for (let i = 0; i < M; i++) { susun(i); await napas(); } },
     putar(dx) { laju += dx * 0.0011; },
+    kelompok: () => (m > 0.5 ? tujuan : kini),
+    sibuk: () => aktif,
     gambar(p, t, dt) {
       if (!aspek) return;
-      const g = jepit(p * M - 0.5, 0, M - 1), i = Math.min(M - 2, Math.floor(g)), f = g - i;
-      if (i !== ini) { ini = i; (dari.array as Float32Array).set(susun(i)); (ke.array as Float32Array).set(susun(i + 1)); dari.needsUpdate = ke.needsUpdate = true; }
-      const pindah = mulus(0.28, 0.72, f), kacau = Math.sin(pindah * Math.PI), masuk = 1 - mulus(0, 0.35 / M, p);
-      bahan.uniforms.uM.value = pindah; bahan.uniforms.uUkuran.value = besar[i] + (besar[i + 1] - besar[i]) * pindah; bahan.uniforms.uAcak.value = Math.max(kacau, masuk); bahan.uniforms.uT.value = t;
+      const g = jepit(p * M, 0, M - 0.001), mau = Math.floor(g), letak = g - mau - 0.5; // letak: -0.5 baru masuk, 0 tepat di tengah, 0.5 hampir pindah
+      // Baru dibuka, atau gerak dimatikan: langsung tampil utuh.
+      if (kini < 0 || t === 0 || t - waktuLama > 0.6) { kini = tujuan = mau; m = 1; tahan = 0.5; condong = 0; pasang(mau, mau); }
+      waktuLama = t;
+      if (m < 1) { m = Math.min(1, m + dt / LAMA_GANTI); if (m === 1) { kini = tujuan; tahan = LAMA_BACA; } }
+      else if (tahan > 0) tahan -= dt;
+      else if (mau !== kini) { arah = mau > kini ? 1 : -1; tujuan = mau; m = 0; pasang(kini, mau); }
+      const e = m * m * m * (m * (6 * m - 15) + 10), kacau = Math.sin(e * Math.PI), masuk = 1 - mulus(0, 0.3 / M, p);
+      // Di sekitar tengah katanya lurus dan diam. Mendekati pergantian, katanya mulai condong pelan ke arah berikutnya.
+      const mauCondong = m < 1 || tahan > 0 ? 0 : (letak < 0 ? 1 : -1) * mulus(0.26, 0.5, Math.abs(letak)) * 0.2;
+      condong += (mauCondong - condong) * Math.min(1, dt * 4);
+      bahan.uniforms.uM.value = e; bahan.uniforms.uUkuran.value = besar[kini] + (besar[tujuan] - besar[kini]) * e; bahan.uniforms.uAcak.value = Math.max(kacau, masuk); bahan.uniforms.uT.value = t;
       tarik += laju; laju *= Math.exp(-dt * 7); tarik *= Math.exp(-dt * 1.5); // kembali ke sudut yang terbaca
-      poros.rotation.y = kacau * 1.1 * (i % 2 ? -1 : 1) + masuk * 1.3 + tarik + Math.sin(t * 0.6) * 0.02;
-      poros.rotation.x = kacau * 0.25;
+      aktif = m < 1 || Math.abs(mauCondong - condong) > 0.004 || Math.abs(tarik) > 0.01;
+      poros.rotation.y = -kacau * 1.1 * arah + masuk * 1.3 + condong + tarik + Math.sin(t * 0.6) * 0.012;
+      poros.rotation.x = kacau * 0.2;
     },
   };
 }

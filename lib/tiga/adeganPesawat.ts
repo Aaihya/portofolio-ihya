@@ -165,7 +165,7 @@ export function buatAdeganPesawat(font: string, taruhTombol: (x: number, y: numb
       bahan.uniforms.uLipat.value = campur(1, 0.25, mulus(0.6, 0.8, p)) * (1 - masuk);
       bahan.uniforms.uHapus.value = hapus;
       if (masuk > 0) {
-        const penuh = Math.max((2 * Math.tan((16 * Math.PI) / 180) * kamera.position.z * kamera.aspect) / P, (2 * Math.tan((16 * Math.PI) / 180) * kamera.position.z) / T) * 1.12;
+        const penuh = Math.max((2 * Math.tan((16 * Math.PI) / 180) * kamera.position.z * kamera.aspect) / P, (2 * Math.tan((16 * Math.PI) / 180) * kamera.position.z) / T) * (1.12 + 2 * (kamera.userData.lebih ?? 0));
         kertas.position.lerp(maju.set(0, 0, 0), masuk);
         kertas.quaternion.slerp(q2.identity(), masuk);
         kertas.scale.setScalar(campur(kertas.scale.x, penuh, masuk * masuk));

@@ -7,6 +7,8 @@ export type Adegan = {
   /** p: posisi scroll 0..1 di bagian itu. t: detik. denyut: hitungan animasi gambar tangan. */
   gambar: (p: number, t: number, dt: number, denyut: number) => void;
   ukuran?: (aspek: number) => void;
+  /** true = sedang ada gerakan yang harus digambar penuh walau halaman tidak digulir. */
+  sibuk?: () => boolean;
 };
 
 /* Satu mesin WebGL dipakai bergantian oleh semua bagian,
@@ -57,14 +59,19 @@ export function lukis(kanvas: HTMLCanvasElement, a: Adegan, gambar: () => void) 
   if (w !== L || h !== T || m.getPixelRatio() !== skala) { L = w; T = h; m.setPixelRatio(skala); m.setSize(w, h, false); }
   const pw = m.domElement.width, ph = m.domElement.height;
   if (kanvas.width !== pw || kanvas.height !== ph) { kanvas.width = pw; kanvas.height = ph; }
-  const aspek = w / h;
+  // Di HP kanvasnya sedikit lebih tinggi dari halaman, untuk mengisi layar saat bilah alamat tersembunyi. Gambarnya tetap disusun menurut tinggi halaman.
+  const halaman = kanvas.parentElement!.clientHeight || h, lebih = h - halaman;
+  a.kamera.userData.lebih = lebih / halaman;
+  const aspek = w / halaman;
   if (Math.abs(a.kamera.aspect - aspek) > 1e-3) { a.kamera.aspect = aspek; a.ukuran?.(aspek); a.kamera.updateProjectionMatrix(); }
   gambar(); // ukuran layar sudah pasti, baru posisi benda dihitung
   bersama.uSkala.value = skala;
   uLayar.value.set(w, h);
   const kabut = a.scene.fog as THREE.Fog | null;
   bersama.uKabut.value.set(kabut?.near ?? 1e4, kabut?.far ?? 2e4);
+  if (lebih > 0) a.kamera.setViewOffset(w, halaman, 0, 0, w, h);
   m.render(a.scene, a.kamera);
+  if (lebih > 0) a.kamera.clearViewOffset();
   const x = kanvas.getContext("2d")!;
   x.clearRect(0, 0, pw, ph);
   x.drawImage(m.domElement, 0, 0);
