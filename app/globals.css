@@ -117,6 +117,8 @@ a { color: var(--pulpen); }
 .keterangan { font-weight: 650; color: var(--pulpen); }
 .contoh { display: inline-block; background: var(--stabilo); color: var(--tinta); padding: 0 8px; margin-left: -8px; }
 .tek { margin-top: 14px; font-weight: 700; }
+.peran-saya { margin-top: 12px; font-weight: 650; }
+.peran-saya + .tek { margin-top: 2px; }
 .balon-3d { left: 0; top: 0; transform: translate(-50%, -100%) scale(.8); opacity: 0; transition: .25s; }
 .balon-3d.tampak { opacity: 1; transform: translate(-50%, -100%); }
 .balon-3d::after { right: auto; left: 44%; }

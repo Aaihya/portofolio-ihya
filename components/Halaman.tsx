@@ -115,6 +115,7 @@ export default function Halaman() {
                   <p className={p.contoh ? "keterangan contoh" : "keterangan"}>{p.keterangan}</p>
                   <h3>{p.nama}</h3>
                   <p>{p.cerita}</p>
+                  {p.peran && <p className="peran-saya">Peran saya: {p.peran}</p>}
                   {p.teknologi.length > 0 && <p className="tek">{p.teknologi.map((t) => teknologi[t].nama).join(", ")}</p>}
                   {p.tautan && <p className="tautan">{p.tautan.map((t) => <a key={t.url} href={t.url}>{t.label}</a>)}</p>}
                 </article>

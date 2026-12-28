@@ -65,7 +65,8 @@ export type NamaBenda = "pasar" | "kelas" | "pabrik" | "arsip" | "desa" | "pelab
 export type Proyek = {
   nama: string;
   keterangan: string;
-  cerita: string;
+  cerita: string;              // proyek ini untuk apa dan untuk siapa
+  peran?: string;              // satu baris pendek, misalnya "Frontend dan UI/UX"
   teknologi: KunciTeknologi[]; // jadi bendera logo di samping bangunan
   benda?: NamaBenda;           // kosongkan supaya dipilih otomatis dari teknologi
   celetuk: string;             // ucapan Setip saat sampai
@@ -78,37 +79,38 @@ export const tampilkanContoh = false; // true = proyek bertanda contoh ikut tamp
 const semuaProyek: Proyek[] = [
   {
     nama: "Lokaloka", keterangan: "Proyek kuliah, UI/UX",
-    cerita: "Mempertemukan mahasiswa dengan UMKM di sekitar kampus. Berangkat dari wawancara pengguna, lalu diuji lewat usability testing.",
+    cerita: "Tempat mahasiswa menemukan makanan, minuman, dan produk UMKM di sekitar kampus. Pemilik usahanya jadi lebih mudah dikenal tanpa harus jauh-jauh promosi.",
     teknologi: ["figma"], benda: "pasar", celetuk: "Lapar nggak? Saya sih makan pensil.",
   },
   {
     nama: "Rangka Hak", keterangan: "Techcomfest 2027, tim",
-    cerita: "Membantu warga yang bingung saat kena masalah hukum sehari-hari. Ceritanya diubah jadi peta langkah, lengkap dengan surat yang siap dicetak.",
+    cerita: "Peta hak untuk warga yang bingung mulai dari mana saat kena masalah hukum, dari kos digusur sampai upah tidak dibayar. Cukup cerita, lalu muncul langkah dan surat yang siap dicetak.",
     teknologi: ["nextjs", "ai", "tailwind"], benda: "themis", celetuk: "Matanya ditutup biar adil, bukan karena ngantuk.",
   },
   {
     nama: "Zoa Course", keterangan: "Website tempat les",
-    cerita: "Merancang ulang tampilan website tempat les supaya sesuai dengan karakter tempatnya. Sistemnya dibangun oleh rekan saya.",
+    cerita: "Website untuk tempat les Zoa Course, supaya orang tua dan calon murid bisa mengenal tempatnya sebelum datang.",
+    peran: "Tampilan (UI)",
     teknologi: ["laravel", "php"], celetuk: "Di kelas, saya paling sering dipinjam.",
   },
   {
-    nama: "EchoFactory", keterangan: "Proposal COMPFEST 18, tim",
-    cerita: "Gagasan untuk pabrik: AI mendengarkan suara mesin, sementara riwayat kesehatan mesinnya dicatat di blockchain.",
-    teknologi: ["ai"], benda: "pabrik", celetuk: "Ssst, robotnya lagi dengerin mesin.",
+    nama: "EchoFactory", keterangan: "COMPFEST 18, tim",
+    cerita: "Mendeteksi mesin pabrik yang mulai bermasalah dari suaranya, sebelum telanjur rusak. Riwayat kesehatan tiap mesin dicatat di blockchain supaya tidak bisa diubah diam-diam.",
+    teknologi: ["nextjs", "python", "ai"], benda: "pabrik", celetuk: "Ssst, robotnya lagi dengerin mesin.",
   },
   {
     nama: "Chatbot Legal", keterangan: "Proyek akhir Dicoding",
-    cerita: "Chatbot untuk tim legal. Model Qwen2.5 dilatih ulang, lalu dihubungkan ke dokumen dengan RAG supaya jawabannya punya rujukan.",
+    cerita: "Membantu tim legal mencari jawaban dari tumpukan dokumen hukum. Jawabannya diambil dari dokumen, jadi bisa ditelusuri lagi sumbernya.",
     teknologi: ["ai"], benda: "arsip", celetuk: "Pasal sebanyak ini, untung ada yang bacain.",
   },
   {
     nama: "TransparanDesa", keterangan: "GEMASTIK, tim",
-    cerita: "Membantu warga melihat ke mana Dana Desa dipakai. AI membaca dokumen anggaran yang tebal, lalu hasilnya tampil sebagai grafik yang mudah dipahami.",
+    cerita: "Supaya warga tahu ke mana Dana Desa dipakai. Dokumen anggaran yang tebal diubah jadi grafik yang mudah dibaca, dan warga bisa melapor kalau ada yang tidak sesuai.",
     teknologi: ["nextjs", "python", "ai"], benda: "desa", celetuk: "Yang ini nggak boleh ada yang dihapus.",
   },
   {
     nama: "Proyek Docker", keterangan: "Contoh, ganti isinya",
-    cerita: "Tulis masalah yang diselesaikan, bagian yang kamu kerjakan, dan hasilnya. Dua kalimat sudah cukup.",
+    cerita: "Tulis proyek ini untuk siapa dan masalah apa yang diselesaikan. Dua kalimat sudah cukup.",
     teknologi: ["docker", "postgresql"], celetuk: "Pausnya jangan dihapus ya.", contoh: true,
   },
   {
