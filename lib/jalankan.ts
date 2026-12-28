@@ -112,7 +112,7 @@ export function jalankan(akar: HTMLElement) {
     teman.classList.toggle("tidur", tidur);
 
     // Jalan bolak-balik. Kaki melangkah sesuai jarak, jadi tidak terpeleset.
-    const ruang = innerWidth < 900 ? 0 : innerWidth * 0.15, putaran = (y / (innerHeight * 1.5)) % 2;
+    const ruang = innerWidth < 900 || akar.dataset.bagian === "kontak" ? 0 : innerWidth * 0.15, putaran = (y / (innerHeight * 1.5)) % 2;
     const tujuX = -ruang * (putaran < 1 ? putaran : 2 - putaran), lamaX = posX;
     posX += (tujuX - posX) * Math.min(1, dt * 6);
     const dx = posX - lamaX;
@@ -145,7 +145,8 @@ export function jalankan(akar: HTMLElement) {
   /* ---------- Teks yang bergantian ---------- */
   const judulTentang = $(".tentang-judul"), lekatTentang = $(".tentang .lekat");
   const langkah = $$(".langkah > div"), kelompok = $$(".kelompok > div"), kartu = $$(".kartu"), balon3d = $(".balon-3d"), tombol = $$<HTMLButtonElement>(".tombol button");
-  const pilih = (el: HTMLElement[], i: number) => el.forEach((e, j) => { const a = i === j; if (e.classList.contains("tampak") !== a) { e.classList.toggle("tampak", a); e.inert = !a; } });
+  // Kartu yang tidak tampak dibuat tidak bisa diklik. Tanpa 3D semuanya tampil bersamaan, jadi semuanya aktif.
+  const pilih = (el: HTMLElement[], i: number) => { const semua = akar.classList.contains("tanpa-3d"); el.forEach((e, j) => { const a = i === j; e.classList.toggle("tampak", a); if (e.inert !== (!a && !semua)) e.inert = !a && !semua; }); };
   const teks = () => {
     pilih(langkah, Math.min(3, Math.floor(p.proses * 4)));
     pilih(kelompok, Math.min(kelompok.length - 1, Math.floor(p.keahlian * kelompok.length)));
@@ -163,6 +164,38 @@ export function jalankan(akar: HTMLElement) {
     const s = $("#proyek"); window.scrollTo({ top: s.offsetTop + (jepit(i, 0, kartu.length - 1) / (kartu.length - 1)) * (s.offsetHeight - innerHeight), behavior: tenang ? "auto" : "smooth" });
   };
   tombol.forEach((b) => b.addEventListener("click", () => kunjungi(Math.round(p.proyek * (kartu.length - 1)) + Number(b.dataset.geser)), { signal: henti.signal }));
+
+  /* ---------- Pintasan: langsung pindah tanpa menggulung halaman ---------- */
+  const mendarat: Record<string, number> = { tentang: 0.6, proses: 0.04, perjalanan: 0.1, keahlian: 0.5 / kelompok.length }; // berhenti saat isinya sudah terlihat
+  const sapuan = $(".sapuan"), gerakSapuan = rangka($<SVGElement>(".sapuan .setip"));
+  let melompat = false;
+  const pindahKe = (id: string) => {
+    const s = document.getElementById(id); if (!s) return;
+    window.scrollTo({ top: s.offsetTop + (mendarat[id] ?? 0) * Math.max(0, s.offsetHeight - innerHeight), behavior: "instant" });
+    ScrollTrigger.update(); ScrollTrigger.getAll().forEach((x) => x.getTween()?.progress(1)); lamaJ = -1;
+    const j = s.querySelector<HTMLElement>("h1, h2"); if (j) { j.tabIndex = -1; j.focus({ preventScroll: true }); }
+  };
+  const lompat = (id: string) => {
+    if (melompat) return;
+    if (tenang) { pindahKe(id); return; }
+    melompat = true;
+    const o = { f: 0 };
+    gsap.timeline({ onUpdate: () => gerakSapuan({ fase: o.f, jalan: 1, lambai: 0, lirik: [1, 0], t: 0 }), onComplete: () => { melompat = false; sapuan.style.visibility = "hidden"; } })
+      .set(sapuan, { visibility: "visible", xPercent: -115 }).to(o, { f: 16, duration: 1.1, ease: "none" }, 0)
+      .to(sapuan, { xPercent: 0, duration: 0.42, ease: "power2.inOut" }, 0).add(() => pindahKe(id)).to(sapuan, { xPercent: 125, duration: 0.5, ease: "power2.inOut" }, "+=0.1");
+  };
+  $$<HTMLAnchorElement>("a[data-lompat]").forEach((a) => a.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); lompat(a.hash.slice(1)); }, { signal: henti.signal }));
+
+  /* ---------- Salin email, dan kabar kalau internet terputus ---------- */
+  const salin = akar.querySelector<HTMLButtonElement>(".salin");
+  salin?.addEventListener("click", async () => {
+    const teks = salin.dataset.teks ?? (salin.dataset.teks = salin.textContent ?? "");
+    try { await navigator.clipboard.writeText(salin.dataset.salin!); salin.textContent = "Sudah disalin"; } catch { salin.textContent = salin.dataset.salin!; }
+    setTimeout(() => (salin.textContent = teks), 2200);
+  }, { signal: henti.signal });
+  const kabar = $(".kabar"), cekSinyal = () => { kabar.hidden = navigator.onLine; };
+  window.addEventListener("online", cekSinyal, dengar); window.addEventListener("offline", cekSinyal, dengar); cekSinyal();
+  if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => {}); // tanpa ini situs tetap jalan
 
   /* ---------- 3D ---------- */
   const panggung: { kanvas: HTMLCanvasElement; id: string; adegan?: Adegan; tampak: boolean }[] =
@@ -190,7 +223,7 @@ export function jalankan(akar: HTMLElement) {
         // Balon mengikuti kepala Setip, tetapi tidak keluar layar.
         const l = balon3d.offsetWidth / 2 + 12;
         balon3d.style.left = `${jepit(x, l, innerWidth - l).toFixed(1)}px`; balon3d.style.top = `${Math.max(balon3d.offsetHeight + 54, y - 14).toFixed(1)}px`;
-      }),
+      }, (i) => -1 + (2 * ((kartu[i]?.offsetHeight ?? 300) + 112)) / innerHeight), // di HP, bangunan berdiri tepat di atas kartunya
     };
     for (const s of panggung) { if (mati) return; s.adegan = buat[s.kanvas.dataset.adegan!](); await new Promise((r) => setTimeout(r, 30)); }
     akar.classList.add("siap-3d");

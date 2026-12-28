@@ -1,0 +1,22 @@
+@font-face { font-family: "Huruf Setip"; src: url("/huruf.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+.halaman-gim { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2.500vh; padding: 28px clamp(16px, 5vw, 80px); color: #23294a; font-family: "Huruf Setip", "Shantell Sans Variable", "Comic Sans MS", cursive; font-size: 1.125rem; line-height: 1.45;
+  background: radial-gradient(circle, #cdd5e6 1.400px, transparent 1.700px) 0 0 / 28px 28px, #fbfaf6; }
+.halaman-gim * { box-sizing: border-box; margin: 0; }
+.halaman-gim h1 { font-size: clamp(2.100rem, min(6vw, 8.500vh), 4.600rem); line-height: 1.05; font-weight: 800; text-align: center; text-wrap: balance; }
+.halaman-gim .angka { display: block; width: min(56vw, 40vh, 440px); height: auto; margin: 0 auto 4px; overflow: visible; }
+.halaman-gim .sub { max-width: 34rem; text-align: center; text-wrap: balance; }
+.halaman-gim .aksi { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; }
+.halaman-gim a { color: #2f55c8; font-weight: 750; font-size: 1.250rem; text-underline-offset: 5px; text-decoration-thickness: 3px; }
+.gim { position: relative; width: min(1100px, 100%); }
+#gim { width: 100%; display: flex; justify-content: center; }
+.gim-kanvas { display: block; width: 100%; height: clamp(200px, 34vh, 330px); touch-action: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.gim-kanvas:focus-visible { outline: 2px dashed #a8b4d6; outline-offset: 4px; border-radius: 8px; }
+.gim-pesan { position: absolute; left: 0; right: 0; top: 27%; text-align: center; font-weight: 700; pointer-events: none; padding: 0 16px; }
+.gim-skor { position: absolute; right: 6px; top: 0; display: flex; gap: 16px; font-weight: 600; pointer-events: none; font-variant-numeric: tabular-nums; }
+.gim-cara { text-align: center; font-size: 1rem; color: #565e85; margin-top: 10px !important; }
+.gim-tombol { display: none; gap: 12px; margin-top: 12px !important; }
+.gim-tombol button { flex: 1; font: inherit; font-weight: 700; color: #23294a; background: #fff; border: 3px solid #23294a; border-radius: 12px 10px 13px 9px; min-height: 60px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.gim-tombol button:active { background: #ffe27a; }
+@media (pointer: coarse) { .gim-tombol { display: flex; } .gim-cara { display: none; } }
+.kembali-online { background: #ffe27a; border: 3px solid #23294a; border-radius: 12px 10px 13px 9px; padding: 8px 16px; font-weight: 700; }
+.kembali-online[hidden] { display: none; }

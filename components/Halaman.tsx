@@ -44,7 +44,7 @@ export default function Halaman() {
     <div ref={akar} className="buku">
       <div className="layar-awal" aria-hidden="true"><canvas className="coretan" /><canvas className="serbuk" /></div>
       <nav className="penggaris" aria-label="Bagian halaman">
-        <ol>{bagian.map(([id, n]) => <li key={id}><a href={`#${id}`}><span>{n}</span></a></li>)}</ol>
+        <ol>{bagian.map(([id, n]) => <li key={id}><a href={`#${id}`} data-lompat><span>{n}</span></a></li>)}</ol>
         <div className="jarum" aria-hidden="true"><i /><span className="catatan" /></div>
       </nav>
 
@@ -117,7 +117,7 @@ export default function Halaman() {
                   <p>{p.cerita}</p>
                   {p.peran && <p className="peran-saya">Peran saya: {p.peran}</p>}
                   {p.teknologi.length > 0 && <p className="tek">{p.teknologi.map((t) => teknologi[t].nama).join(", ")}</p>}
-                  {p.tautan && <p className="tautan">{p.tautan.map((t) => <a key={t.url} href={t.url}>{t.label}</a>)}</p>}
+                  {p.tautan && <p className="tautan">{p.tautan.map((t) => <a key={t.url} href={t.url} target="_blank" rel="noopener noreferrer">{t.label}<span className="sr"> {p.nama}, tab baru</span></a>)}</p>}
                 </article>
               ))}
             </div>
@@ -130,12 +130,22 @@ export default function Halaman() {
           <Spiral />
           <div className="kontak-isi">
             <h2>Punya coretan yang mau dijadikan sesuatu?</h2>
-            <p className="tautan">{kontak.map((k) => <a key={k.url} href={k.url}>{k.label}</a>)}</p>
+            <p className="tautan">{kontak.map((k) => <a key={k.url} href={k.url} {...(k.url.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{k.label}</a>)}</p>
+            {profil.email && <button type="button" className="salin" data-salin={profil.email}>Salin alamat email</button>}
           </div>
           <div className="arang"><NamaBesar id="arsir-b" warna /><canvas data-hapus="kontak" aria-hidden="true" /><p>Gosok arangnya.</p></div>
+          <footer className="kaki">
+            <nav aria-label="Pintasan">
+              <h3>Balik ke halaman mana?</h3>
+              <ul>{bagian.slice(0, -1).map(([id, n]) => <li key={id}><a href={`#${id}`} data-lompat>{n}</a></li>)}<li><a href="/bermain.html">Main sama Setip</a></li></ul>
+            </nav>
+            <p>{profil.nama}, {profil.kota}. Ditulis pakai pulpen, dirapikan pakai penghapus.</p>
+          </footer>
         </section>
       </main>
 
+      <div className="sapuan" aria-hidden="true"><Setip /></div>
+      <p className="kabar" role="status" hidden>Internetmu terputus. <a href="/bermain.html">Main dulu sama Setip</a></p>
       <div className="teman" aria-hidden="true"><p className="balon" /><Setip /></div>
     </div>
   );

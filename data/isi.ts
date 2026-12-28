@@ -8,10 +8,11 @@ export const profil = {
   nama: "Muhammad Ihya Abdillah",
   panggilan: "Ihya",
   peran: "Fullstack dan UI/UX",
+  kota: "Bekasi",
   kalimat: "Saya merancang dan membangun aplikasi web. Banyak yang saya coret, yang bagus saya simpan.",
   linkedin: "https://www.linkedin.com/in/ihyaabdillah",
   // Kosongkan ("") kalau belum ada. Tautannya otomatis disembunyikan.
-  email: "",
+  email: "mihyaabdillah@gmail.com",
   github: "https://github.com/Aaihya",
   cv: "", // taruh file di folder public, lalu isi misalnya "/cv.pdf"
 };
@@ -54,16 +55,16 @@ export const perjalanan: { gambar: "rumah" | "sekolah" | "kampus" | "orang" | "p
 
 /* Mengikuti daftar keahlian di LinkedIn. Jumlah kata per kelompok bebas, ukurannya menyesuaikan. */
 export const keahlian = [
-  { judul: "Bahasa", kata: ["Python", "TypeScript", "JavaScript"], isi: "Huruf-huruf sebelum jadi cerita." },
-  { judul: "Web", kata: ["Next.js", "Node.js", "FastAPI", "Django", "REST API"], isi: "Tampilan di depan, data di belakang." },
+  { judul: "Bahasa", kata: ["Python", "TypeScript", "JavaScript", "PHP", "SQL", "C", "HTML", "CSS"], isi: "Huruf-huruf sebelum jadi cerita." },
+  { judul: "Web", kata: ["Next.js", "React", "Laravel", "Node.js", "FastAPI", "Django", "Tailwind CSS", "REST API"], isi: "Tampilan di depan, data di belakang." },
   { judul: "Rancangan", kata: ["Figma", "UI Design", "UX Design", "User Research", "Prototyping", "Usability Testing"], isi: "Dari wawancara sampai layar yang bisa diklik." },
   { judul: "AI", kata: ["Machine Learning", "Generative AI", "RAG", "Prompt Engineering"], isi: "Model yang menjawab dari dokumen, bukan dari tebakan." },
-  { judul: "Data", kata: ["Data Science", "Data Engineering", "Apache Kafka"], isi: "Membaca pola dari yang kelihatannya acak." },
+  { judul: "Data", kata: ["Data Science", "Data Engineering", "Apache Kafka", "MongoDB", "Supabase"], isi: "Membaca pola dari yang kelihatannya acak." },
   { judul: "Jaringan dan cloud", kata: ["AWS", "Google Cloud", "MikroTik", "DevOps"], isi: "Supaya yang dibangun bisa sampai ke pengguna." },
   { judul: "Kerja bareng", kata: ["Kepemimpinan", "Kerja Tim", "Public Speaking", "Design Thinking"], isi: "Yang tidak kelihatan di kode, tapi terasa di tim." },
 ];
 
-export type NamaBenda = "pasar" | "kelas" | "pabrik" | "arsip" | "desa" | "pelabuhan" | "kota" | "themis" | "papan";
+export type NamaBenda = "pasar" | "kelas" | "pabrik" | "arsip" | "desa" | "pelabuhan" | "kota" | "themis" | "brankas" | "laporan" | "papan";
 
 export type Proyek = {
   nama: string;
@@ -84,11 +85,19 @@ const semuaProyek: Proyek[] = [
     nama: "Lokaloka", keterangan: "Proyek kuliah, UI/UX",
     cerita: "Tempat mahasiswa menemukan makanan, minuman, dan produk UMKM di sekitar kampus. Pemilik usahanya jadi lebih mudah dikenal tanpa harus jauh-jauh promosi.",
     teknologi: ["figma"], benda: "pasar", celetuk: "Lapar nggak? Saya sih makan pensil.",
+    tautan: [{ label: "Coba prototipe", url: "https://www.figma.com/proto/ra2rgMyJKUdtbtuOUUpdNI/Kelompok-8-IMK" }],
   },
   {
     nama: "Rangka Hak", keterangan: "Techcomfest 2027, tim",
     cerita: "Peta hak untuk warga yang bingung mulai dari mana saat kena masalah hukum, dari kos digusur sampai upah tidak dibayar. Cukup cerita, lalu muncul langkah dan surat yang siap dicetak.",
     teknologi: ["nextjs", "ai", "tailwind"], benda: "themis", celetuk: "Matanya ditutup biar adil, bukan karena ngantuk.",
+    tautan: [{ label: "Buka situs", url: "https://rangka-hak.vercel.app/" }, { label: "GitHub", url: "https://github.com/EkoMuhammadRizki/Rangka-Hak-TechCompfest-2027" }],
+  },
+  {
+    nama: "Amankan.ai FraudGuard", keterangan: "Semifinalis Digdaya 2026, tim",
+    cerita: "Menjaga transaksi bank digital dari penipuan. Tiap transaksi diperiksa saat itu juga, dan petugas bisa melihat alasan kenapa ada yang ditahan.",
+    teknologi: ["nextjs", "fastapi", "kafka"], benda: "brankas", celetuk: "PIN-nya jangan ditulis pakai pensil ya.",
+    tautan: [{ label: "Buka situs", url: "https://fraudguard-ai-jet.vercel.app/" }, { label: "GitHub", url: "https://github.com/EkoMuhammadRizki/FraudGuard-AI" }],
   },
   {
     nama: "Zoa Course", keterangan: "Website tempat les",
@@ -100,6 +109,7 @@ const semuaProyek: Proyek[] = [
     nama: "EchoFactory", keterangan: "COMPFEST 18, tim",
     cerita: "Mendeteksi mesin pabrik yang mulai bermasalah dari suaranya, sebelum telanjur rusak. Riwayat kesehatan tiap mesin dicatat di blockchain supaya tidak bisa diubah diam-diam.",
     teknologi: ["nextjs", "python", "ai"], benda: "pabrik", celetuk: "Ssst, robotnya lagi dengerin mesin.",
+    tautan: [{ label: "Coba demo", url: "https://huggingface.co/spaces/bvmhd/compfest" }, { label: "GitHub", url: "https://github.com/Aaihya/EchoFactory-COMPFEST" }],
   },
   {
     nama: "Chatbot Legal", keterangan: "Proyek akhir Dicoding",
@@ -110,6 +120,13 @@ const semuaProyek: Proyek[] = [
     nama: "TransparanDesa", keterangan: "GEMASTIK, tim",
     cerita: "Supaya warga tahu ke mana Dana Desa dipakai. Dokumen anggaran yang tebal diubah jadi grafik yang mudah dibaca, dan warga bisa melapor kalau ada yang tidak sesuai.",
     teknologi: ["nextjs", "python", "ai"], benda: "desa", celetuk: "Yang ini nggak boleh ada yang dihapus.",
+    tautan: [{ label: "Buka situs", url: "https://transparan-desa.vercel.app/" }, { label: "GitHub", url: "https://github.com/EkoMuhammadRizki/TransparanDesa" }],
+  },
+  {
+    nama: "PHM", keterangan: "Sistem internal perusahaan", // situs dan kodenya sengaja tidak ditautkan
+    cerita: "Tempat karyawan mencatat laporan harian dan masalah di lapangan. Semuanya terkumpul di satu sistem, jadi lebih mudah dipantau dan ditindaklanjuti.",
+    peran: "UI/UX dan web developer",
+    teknologi: ["figma"], benda: "laporan", celetuk: "Laporan hari ini sudah diisi belum?",
   },
   {
     nama: "Proyek Docker", keterangan: "Contoh, ganti isinya",
@@ -120,6 +137,7 @@ const semuaProyek: Proyek[] = [
     nama: "Situs ini", keterangan: "Portofolio",
     cerita: "Buku catatan dua dan tiga dimensi. Semua bendanya dibuat dari kode, tanpa file model.",
     teknologi: ["nextjs", "threejs", "gsap"], celetuk: "Lho, ini kan rumah saya.",
+    tautan: [{ label: "GitHub", url: "https://github.com/Aaihya/portofolio-ihya" }],
   },
 ];
 export const proyek = semuaProyek.filter((p) => tampilkanContoh || !p.contoh);

@@ -137,6 +137,37 @@ const isiBenda: Record<NamaBenda, (s: Sketsa) => void> = {
     s.di(1.2, 0.28, 1.25, -0.4); s.tambah(tabung(0.24, 0.26, 0.1, 12), W.kayu, { p: [0, 0.05, 0] }); s.tambah(tabung(0.13, 0.13, 0.38, 10), W.kayu, { p: [0, 0.24, 0], r: [Math.PI / 2, 0, 0] }); s.batang([0.08, 0.24, 0], [0.75, 0.3, 0], 0.035, W.kayu, 6);
     s.di();
   },
+  brankas(s) {
+    // Brankas terbuka, perisai, dan tumpukan koin.
+    s.di(-0.7, 0, -0.5, 0.12);
+    s.tambah(kotak(2.7, 2.7, 0.14), W.gelap, { p: [0, 1.6, -0.9] }); s.tambah(kotak(0.16, 2.7, 1.8), W.biru, { p: [-1.35, 1.6, 0] }); s.tambah(kotak(0.16, 2.7, 1.8), W.biru, { p: [1.35, 1.6, 0] });
+    s.tambah(kotak(2.86, 0.16, 1.8), W.biru, { p: [0, 2.95, 0] }); s.tambah(kotak(2.86, 0.16, 1.8), W.biru, { p: [0, 0.25, 0] }); s.tambah(kotak(2.54, 0.09, 1.6), W.batu, { p: [0, 1.55, -0.05] });
+    [-0.95, 0.95].forEach((x) => s.tambah(kotak(0.4, 0.2, 0.5), W.gelap, { p: [x, 0.1, 0.4] }));
+    [[-0.75, 5], [-0.15, 3], [0.5, 6]].forEach(([x, n]) => { for (let i = 0; i < n; i++) s.tambah(tabung(0.24, 0.24, 0.09, 12), W.kuning, { p: [x, 0.38 + i * 0.1, 0.35] }); });
+    [W.hijau, W.daun].forEach((w, i) => s.tambah(kotak(0.95, 0.16, 0.5), w, { p: [-0.4 + i * 0.12, 1.68 + i * 0.17, 0.15], r: [0, i * 0.2, 0] })); s.tambah(kotak(0.42, 0.55, 0.34), W.oranye, { p: [0.75, 1.88, 0.1] });
+    s.di(-2.13, 0, 0.45, -0.55); // pintu
+    s.tambah(kotak(2.5, 2.6, 0.24), W.biru, { p: [-1.1, 1.6, 0] }); s.tambah(kotak(2.1, 2.2, 0.08), W.langit, { p: [-1.1, 1.6, 0.15] });
+    s.tambah(new THREE.TorusGeometry(0.46, 0.07, 7, 18), W.kuning, { p: [-1.1, 1.65, 0.3], tepi: 90 }); s.tambah(tabung(0.13, 0.13, 0.3, 10), W.gelap, { p: [-1.1, 1.65, 0.26], r: [Math.PI / 2, 0, 0] });
+    for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + 0.4; s.batang([-1.1, 1.65, 0.32], [-1.1 + Math.cos(a) * 0.62, 1.65 + Math.sin(a) * 0.62, 0.32], 0.045, W.gelap, 6); }
+    s.di(1.55, 0, 0.75, -0.25); // perisai
+    const perisai = (k: number): [number, number][] => [[0, 1.05], [0.42, 0.88], [0.8, 0.84], [0.78, 0.1], [0.5, -0.55], [0, -0.98], [-0.5, -0.55], [-0.78, 0.1], [-0.8, 0.84], [-0.42, 0.88]].map(([a, b]) => [a * k, b * k]);
+    s.tambah(prisma(perisai(1.12), 0.24), W.putih, { p: [0, 1.12, 0] }); s.tambah(prisma(perisai(0.9), 0.1), W.tua, { p: [0, 1.12, 0.15] });
+    s.tambah(prisma([[-0.42, 0.02], [-0.26, 0.18], [-0.08, 0], [0.32, 0.42], [0.48, 0.26], [-0.08, -0.32]], 0.08), W.putih, { p: [0, 1.12, 0.24] });
+    s.di();
+  },
+  laporan(s) {
+    // Papan jepit raksasa berisi laporan, dengan gudang kecil di belakangnya.
+    s.di(-1.2, 0, -1, 0.1);
+    s.tambah(kotak(2.9, 1.9, 1.7), W.batu, { p: [0, 0.95, 0] }); s.tambah(prisma([[-1.6, 0], [1.6, 0], [0, 0.85]], 1.9), W.merah, { p: [0, 1.9, 0] });
+    s.tambah(kotak(1.25, 1.3, 0.06), W.gelap, { p: [-0.55, 0.65, 0.87] }); [0.35, 0.65, 0.95].forEach((y) => s.tambah(kotak(1.15, 0.05, 0.05), W.batu, { p: [-0.55, y, 0.91] })); s.tambah(kotak(0.6, 0.45, 0.06), W.kuning, { p: [0.85, 1.2, 0.87] });
+    s.di(1, 0, 0.35, -0.18);
+    s.tambah(kotak(2.3, 3.1, 0.14), W.kayu, { p: [0, 1.7, 0], r: [-0.12, 0, 0] }); s.tambah(kotak(2, 2.6, 0.05), W.putih, { p: [0, 1.6, 0.11], r: [-0.12, 0, 0] });
+    s.tambah(kotak(0.95, 0.3, 0.2), W.gelap, { p: [0, 3.1, -0.08], r: [-0.12, 0, 0] }); s.batang([0, 1.9, -0.1], [0, 0, -1.1], 0.06, W.kayu, 6);
+    [2.45, 2.05, 1.65].forEach((y, i) => { const z = 0.16 - (y - 1.6) * 0.12; s.tambah(kotak(0.24, 0.24, 0.04), i < 2 ? W.hijau : W.oranye, { p: [-0.7, y, z] }); s.tambah(kotak(1.05 - i * 0.18, 0.08, 0.03), W.gelap, { p: [0.12 - i * 0.09, y, z] }); });
+    [0.34, 0.62, 0.48, 0.82].forEach((h, i) => s.tambah(kotak(0.28, h, 0.05), [W.biru, W.pink, W.kuning, W.tua][i], { p: [-0.62 + i * 0.41, 0.5 + h / 2, 0.24 - h * 0.05] }));
+    s.di(-1.9, 0, 0.85, 0.25); s.tambah(kotak(0.85, 0.7, 0.75), W.kayu, { p: [0, 0.35, 0] }); s.tambah(kotak(0.18, 0.72, 0.77), W.kuning, { p: [0, 0.35, 0] }); s.di(-1.02, 0, 1.05, -0.2); s.tambah(kotak(0.62, 0.5, 0.6), W.oranye, { p: [0, 0.25, 0] });
+    s.di();
+  },
   papan(s) {
     [-0.9, 0.9].forEach((x) => s.tambah(kotak(0.12, 3.2, 0.12), W.kayu, { p: [x, 1.55, -0.2], r: [0.12, 0, x * -0.12] }));
     s.tambah(kotak(3.2, 2, 0.1), W.putih, { p: [0, 2.05, 0], r: [-0.1, 0, 0] }); s.tambah(kotak(1.1, 0.7, 0.04), W.biru, { p: [-0.8, 2.4, 0.05], r: [-0.1, 0, 0] });

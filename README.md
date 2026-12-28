@@ -16,6 +16,7 @@ Buka http://localhost:3000
 Semua tulisan ada di `data/isi.ts`: profil, isi kertas, perjalanan, keahlian, proyek, dan ucapan Setip.
 
 - `teknologi` pada proyek menentukan papan logo dan bangunannya. Contoh: `["docker"]` menampilkan logo Docker dan pelabuhan. Bangunannya dirakit otomatis saat didekati, dan posisinya berselang-seling kiri dan kanan.
+- `tautan` pada proyek menampilkan tombol di kartu. PHM dan Zoa Course sengaja tidak diberi tautan.
 - Teknologi baru ditambahkan di `lib/teknologi.ts`.
 - `tampilkanContoh` mengatur apakah proyek bertanda `contoh` ikut tampil (sekarang `false`).
 
@@ -26,6 +27,10 @@ Semua tulisan ada di `data/isi.ts`: profil, isi kertas, perjalanan, keahlian, pr
 - `lib/tiga/adegan*.ts`: satu file untuk tiap bagian 3D
 - `lib/jalankan.ts`: scroll, tombol, dan animasi halaman
 - `components/Setip.tsx`: Setip 2D
+
+## Tanpa internet
+
+`public/sw.js` menyimpan halaman permainan (`public/bermain.html`) di perangkat pengunjung. Kalau berkas permainan diubah, naikkan `VERSI` di `sw.js`. Permainannya juga muncul di halaman 404.
 
 ## Deploy ke Vercel
 

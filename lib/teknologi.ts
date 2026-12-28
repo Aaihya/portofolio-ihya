@@ -1,5 +1,5 @@
 import {
-  siDocker, siFigma, siFlutter, siGsap, siLaravel, siMysql, siNextdotjs,
+  siApachekafka, siDocker, siFastapi, siFigma, siFlutter, siGsap, siLaravel, siMysql, siNextdotjs,
   siPhp, siPostgresql, siPython, siReact, siTailwindcss, siThreedotjs, siTypescript,
 } from "simple-icons";
 import type { NamaBenda, Proyek } from "@/data/isi";
@@ -24,6 +24,8 @@ export const teknologi = {
   threejs: dari(siThreedotjs),
   php: dari(siPhp, "kelas"),
   python: dari(siPython),
+  fastapi: dari(siFastapi),
+  kafka: dari(siApachekafka),
   flutter: dari(siFlutter),
   mysql: dari(siMysql),
   postgresql: dari(siPostgresql),

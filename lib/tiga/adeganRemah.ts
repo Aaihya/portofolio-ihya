@@ -54,7 +54,7 @@ export function buatAdeganRemah(font: string): Adegan & { putar: (dx: number) =>
     titik = keahlian.map((k) => {
       x.clearRect(0, 0, CW, CH); x.textAlign = "center"; x.textBaseline = "middle";
       // Coba beberapa jumlah baris, pilih susunan yang hurufnya paling besar.
-      const jeda = "   ", dasar = 100, bidang = { l: CW * (sempit ? 0.9 : 0.86), t: CH * (sempit ? 0.42 : 0.5) };
+      const jeda = "   ", dasar = 100, bidang = { l: CW * (sempit ? 0.9 : 0.86), t: CH * (sempit ? 0.42 : 0.44) };
       x.font = `800 ${dasar}px ${font}`;
       const lebarKata = k.kata.map((w) => x.measureText(w).width), lebarJeda = x.measureText(jeda).width;
       let terbaik = { u: 0, baris: [k.kata] };
@@ -71,7 +71,7 @@ export function buatAdeganRemah(font: string): Adegan & { putar: (dx: number) =>
       const { u, baris } = terbaik;
       besar.push(Math.min(0.95, ((u * lebar) / CW) * (sempit ? 0.95 : 0.66)));
       x.font = `800 ${u}px ${font}`;
-      const y0 = CH * (sempit ? 0.42 : 0.47) - ((baris.length - 1) * u * 1.16) / 2;
+      const y0 = CH * (sempit ? 0.42 : 0.43) - ((baris.length - 1) * u * 1.16) / 2;
       baris.forEach((b, i) => { x.fillStyle = ["#f00", "#0f0", "#00f"][i % 3]; x.fillText(b.join(jeda), CW / 2, y0 + i * u * 1.16); });
       const d = x.getImageData(0, 0, CW, CH).data, isi: number[] = [];
       for (let i = 0; i < d.length; i += 4) { // hanya bagian dalam huruf, supaya tepinya tetap terbaca

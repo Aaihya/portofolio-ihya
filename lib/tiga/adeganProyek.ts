@@ -18,7 +18,7 @@ export function henti(p: number) {
   return i + mulus(0.27, 0.73, x - i);
 }
 
-export function buatAdeganProyek(taruhBalon: (x: number, y: number) => void): Adegan {
+export function buatAdeganProyek(taruhBalon: (x: number, y: number) => void, batasBawah: (i: number) => number): Adegan {
   const scene = new THREE.Scene();
   const kabut = new THREE.Fog(new THREE.Color(KERTAS), 21, 40);
   scene.fog = kabut;
@@ -96,7 +96,7 @@ export function buatAdeganProyek(taruhBalon: (x: number, y: number) => void): Ad
   const hitungBingkai = (aspek: number) => {
     const sempit = aspek < 0.9, tan = Math.tan((kamera.fov * Math.PI) / 360);
     bingkai = tempat.map((q, i) => {
-      const [x0, x1, y0, y1] = sempit ? [-0.92, 0.92, -0.08, 0.72] : sisi(i) < 0 ? [-0.88, 0.2, -0.7, 0.76] : [-0.14, 0.94, -0.7, 0.76];
+      const [x0, x1, y0, y1] = sempit ? [-0.92, 0.92, batasBawah(i), 0.74] : sisi(i) < 0 ? [-0.88, 0.2, -0.7, 0.76] : [-0.14, 0.94, -0.7, 0.76];
       const sasaran = titik[i].clone(); let jarak = 18;
       for (let n = 0; n < 24; n++) {
         bidik(sasaran, jarak);
